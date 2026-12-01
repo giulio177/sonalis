@@ -76,6 +76,46 @@ class LyricsService:
         return None
 
     @classmethod
+    async def search(cls, title: str, artist: str, query: Optional[str] = None, duration: int = 0) -> list:
+        """Up to 20 LRCLIB results for the lyrics editor, with their text, synced ones first, then by how close
+        their length is to the song. `query` replaces the title and artist search (free text)."""
+        params = {"q": query} if query else {"track_name": title, "artist_name": artist}
+        found, seen = [], set()
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            attempts = [params]
+            if not query:
+                bare_title = re.sub(r"\(.*?\)|\[.*?\]", "", title).strip()
+                attempts.append({"q": f"{artist} {bare_title}"})
+            for attempt in attempts:
+                try:
+                    res = await client.get(f"{cls.BASE_URL}/search", params=attempt)
+                    items = res.json() if res.status_code == 200 else []
+                except Exception as e:
+                    print(f"[LyricsService] search error: {e}")
+                    items = []
+                for item in items if isinstance(items, list) else []:
+                    if item.get("id") in seen or not (item.get("syncedLyrics") or item.get("plainLyrics")):
+                        continue
+                    seen.add(item.get("id"))
+                    found.append({
+                        "id": item.get("id"),
+                        "title": item.get("trackName") or "",
+                        "artist": item.get("artistName") or "",
+                        "album": item.get("albumName") or "",
+                        "duration": round(float(item.get("duration") or 0)),
+                        "synced": item.get("syncedLyrics") or None,
+                        "plain": item.get("plainLyrics") or None,
+                    })
+                if found:
+                    break
+
+        def rank(entry):
+            gap = abs(entry["duration"] - duration) if duration and entry["duration"] else 9999
+            return (0 if entry["synced"] else 1, gap)
+
+        return sorted(found, key=rank)[:20]
+
+    @classmethod
     def save_lrc_file(cls, mp3_path: str, synced_lyrics: str) -> Optional[str]:
         """Salva il file .lrc accanto all'MP3"""
         if not mp3_path or not synced_lyrics:

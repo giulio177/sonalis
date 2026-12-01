@@ -583,15 +583,27 @@ async def edit_file_trim(item_id: str, payload: dict, request: Request):
 
 @app.get("/api/library/lyrics/{item_id}")
 async def edit_lyrics_get(item_id: str, request: Request):
-    """The track's `.lrc` sidecar exactly as stored, for the lyrics editor (None when there is no file)."""
+    """The track's lyrics sidecar exactly as stored (`.lrc`, else `.txt`), for the lyrics editor."""
     principal = require_lyrics_editor(request)
     _, path = await _library_file(principal, item_id)
-    content = file_replace_service.read_lyrics(path)
-    return {"exists": content is not None, "content": content}
+    stored = file_replace_service.read_lyrics(path)
+    return {"exists": stored is not None, "content": stored["content"] if stored else None,
+            "synced": bool(stored and stored["synced"])}
+
+@app.get("/api/library/lyrics/{item_id}/search")
+async def edit_lyrics_search(item_id: str, request: Request, q: Optional[str] = None):
+    """Lyrics candidates from LRCLIB for the editor: synced ones first, then the closest length to the song."""
+    principal = require_lyrics_editor(request)
+    item, _ = await _library_file(principal, item_id)
+    info = JellyfinService._format_track_item(item)
+    from app.services.lyrics_service import LyricsService
+    results = await LyricsService.search(info.get("title") or "", info.get("artist") or "",
+                                         (q or "").strip()[:200] or None, int(info.get("duration_sec") or 0))
+    return {"results": results}
 
 @app.put("/api/library/lyrics/{item_id}")
 async def edit_lyrics_save(item_id: str, payload: dict, request: Request):
-    """Write the edited synced lyrics to the track's `.lrc` sidecar (previous file backed up)."""
+    """Write the edited lyrics: synced text to the `.lrc` sidecar, plain text to `.txt` (previous file backed up)."""
     principal = require_lyrics_editor(request)
     content = payload.get("content")
     if not isinstance(content, str) or not content.strip() or len(content.encode("utf-8")) > file_replace_service.LYRICS_MAX_BYTES:
@@ -600,12 +612,26 @@ async def edit_lyrics_save(item_id: str, payload: dict, request: Request):
     content = content.replace("\r\n", "\n").replace("\r", "\n")
     async with EDIT_LOCK:
         try:
-            file_replace_service.write_lyrics(path, content if content.endswith("\n") else content + "\n",
-                                              item_id, principal.get("name", ""))
+            synced = file_replace_service.write_lyrics(path, content if content.endswith("\n") else content + "\n",
+                                                       item_id, principal.get("name", ""))
         except OSError as exc:
             raise HTTPException(status_code=500, detail=f"lyrics_save_failed: {exc}")
     asyncio.create_task(JellyfinService.scan_file(path, wait=0, changed=True))
-    return {"success": True}
+    return {"success": True, "synced": synced}
+
+@app.delete("/api/library/lyrics/{item_id}")
+async def edit_lyrics_delete(item_id: str, request: Request):
+    """Remove the track's lyrics sidecars (backed up first), for wrong lyrics."""
+    principal = require_lyrics_editor(request)
+    _, path = await _library_file(principal, item_id)
+    async with EDIT_LOCK:
+        try:
+            removed = file_replace_service.delete_lyrics(path, item_id, principal.get("name", ""))
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail=f"lyrics_save_failed: {exc}")
+    if removed:
+        asyncio.create_task(JellyfinService.scan_file(path, wait=0, changed=True))
+    return {"success": True, "removed": removed}
 
 @app.post("/api/library/replace")
 async def replace_file(payload: dict, request: Request):

@@ -54,7 +54,8 @@ A companion [iOS app](#ios-app) is also available for iPhone (sideloaded via Sid
 ### Fix your library (administrators)
 
 - **Edit file**: trim intros, outros, and silence on a waveform; the cut is lossless and synced lyrics shift with it.
-- **Edit lyrics**: shift synced lyrics, fix single lines while the song plays, or time plain lyrics line by line. An administrator can let every user edit lyrics.
+- **Edit lyrics**: search LRCLIB and pick among the results, paste or import your own `.lrc` or text, add and delete lines, shift the whole song, time lines while it plays, save with or without times, or delete wrong lyrics. An administrator can let every user edit lyrics.
+- **Constant bitrate MP3**: new downloads are 320 kbps CBR, and an optional background job converts existing variable bitrate MP3s, so streamed songs seek exactly.
 - **Change file**: when tags are right but the audio is wrong, pick the right track from catalog search with previews; only the audio is replaced (converted to MP3), keeping tags, cover, lyrics, and playlist entries.
 - **Playlist duplicates**: spot songs added more than once, choose which copy to keep, or mark title matches as different songs.
 - **Library import**: move server folders or browser uploads into the library layout, keeping the best-quality copy.
@@ -123,7 +124,7 @@ Set these in a `.env` file next to `docker-compose.yml`.
 | --- | --- | --- |
 | `/music` | Yes | Music library root, writable. Share it with Jellyfin. |
 | `/app/data` | Yes | Configuration, sessions, history, backups, and paired CSV files. |
-| `/import` | No | Extra folder (for example a downloads folder) offered in **Settings > Import into library**. |
+| `/import` | No | Extra folder (for example a downloads folder) offered in **Settings > Library > Import into library**. |
 | `/jellyfin-playlists` | No | Jellyfin's `config/data/data/playlists` folder, read-only. Lets Sonalis detect playlist owners. |
 
 Jellyfin's API does not report playlist owners to an API key. Without `/jellyfin-playlists`, an owner is inferred only when a single account can see the playlist; otherwise an administrator selects it.
@@ -157,7 +158,7 @@ Tracks are saved as `Album Artist/Album (Year)/Album Artist - Album - NN - Title
 
 ### Import existing music
 
-An administrator opens **Settings > Import into library**, selects a server folder or uploads files, reviews the planned moves, and confirms.
+An administrator opens **Settings > Library > Import into library**, selects a server folder or uploads files, reviews the planned moves, and confirms.
 
 - Duplicates: keep extra copies, or delete them and keep the best quality (FLAC over MP3, then higher bitrate).
 - Matching `.lrc` files move with their tracks.
@@ -166,7 +167,7 @@ An administrator opens **Settings > Import into library**, selects a server fold
 
 ### Check library health
 
-An administrator opens **Settings > Library health** and runs a scan. It reads tags only and changes nothing on its own.
+An administrator opens **Settings > Library > Library health** and runs a scan. It reads tags only and changes nothing on its own.
 
 | Issue | Example | Fixes |
 | --- | --- | --- |
@@ -192,7 +193,7 @@ Audio and lyrics edits keep the previous file in `/app/data/replaced-files/` for
 `python -m app.tools.tidy_library`, run inside the container as the user owning the music files, fixes combined artist credits, album folders split by year, and artists listed under a former name.
 
 - Dry run by default; pass `--apply` to write changes.
-- `--alias "Old Name=New Name"` maps a former artist name and retags existing files. Aliases can also be managed in **Settings > Artist aliases** (for lookups and future downloads).
+- `--alias "Old Name=New Name"` maps a former artist name and retags existing files. Aliases can also be managed in **Settings > Library > Artist aliases** (for lookups and future downloads).
 - `--undo <manifest>` restores the previous state.
 
 ## Security

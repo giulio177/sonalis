@@ -2,7 +2,9 @@
 
 Every setting in the Sonalis web app and the Sonalis iOS app, with the problem it solves, what it does, and who can change it.
 
-[Account](#account) · [Preferences](#preferences) · [Playback](#playback-ios) · [Connection](#connection-administrators) · [Storage](#storage-administrators) · [Permissions](#permissions-administrators) · [Library](#library-administrators) · [iOS only](#ios-only) · [Beta](#beta-ios)
+[Account](#account) · [Preferences](#preferences) · [This iPhone](#this-iphone-ios) · [Server](#server-administrators) · [Library](#library-administrators)
+
+Both apps use the same groups. The iOS app opens Settings on a list of pages (This iPhone, Preferences, and for administrators Server and Library); the web app shows the same groups as sections of one page.
 
 ## Where a setting is saved
 
@@ -28,6 +30,8 @@ Changes to account settings made on an iPhone without a connection are kept and 
 - **Notes**: on the iPhone, signing out stops playback. Downloaded songs stay on the iPhone.
 
 ## Preferences
+
+Web: Settings > Preferences. iOS: Settings > Preferences.
 
 ### Language
 
@@ -65,24 +69,31 @@ Changes to account settings made on an iPhone without a connection are kept and 
   - Any skip, seek, or pause during a fade cancels it.
   - The web app and the iOS app use the same logic, so a fade sounds the same on both.
 
-### Show other users' activity (administrators)
+## This iPhone (iOS)
+
+Settings that belong to one iPhone: Settings > This iPhone.
+
+### Server addresses
 
 | | |
 | --- | --- |
-| Where | Web: Preferences > Administrator visibility. iOS: Preferences. |
-| Scope | Account |
+| Where | iOS: This iPhone > Server |
+| Scope | Device |
 
-- **Why**: an administrator sometimes needs to check another person's downloads or playlists, but does not want them in every list all the time.
-- **What it does**: shows or hides the controls for viewing other users' activity and playlists.
-- **Notes**: it only changes what you see.
-
-## Playback (iOS)
+- **Why**: the same server is reached at a home address, over a VPN such as Tailscale, or through a domain, depending on where you are. A VPN can also get stuck while you are at home.
+- **What it does**: keeps a list of addresses of the same server, each marked Home network or Outside. The app uses the first home network address that answers, else the first other one that answers. The checkmark shows the address in use.
+- **When it checks**: at launch, back in the foreground, when the network changes (Wi-Fi, cellular, VPN), when the address in use stops answering, and when a song fails to stream (playback then continues on the new address).
+- **Notes**:
+  - Add address: you stay signed in when the address leads to the same Sonalis server; another server asks you to sign in there.
+  - New private IPs (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) and `.local` names start as Home network; others as Outside. Tap an address to change it or remove it.
+  - An `http://` address without a port is also tried on port `8000`.
+  - Status shows whether the server answers right now.
 
 ### Stabilize volume
 
 | | |
 | --- | --- |
-| Where | iOS: Playback |
+| Where | iOS: This iPhone > Playback |
 | Scope | Device |
 
 - **Why**: some songs are much louder or quieter than others, so you kept changing the volume from one song to the next.
@@ -93,13 +104,51 @@ Changes to account settings made on an iPhone without a connection are kept and 
   - Works for downloaded songs offline, once the app has seen their measurement online.
   - Needs Sonalis server 0.3.0 or later and Jellyfin's **Audio Normalization** scheduled task (Dashboard > Scheduled Tasks).
 
-## Connection (administrators)
+### Downloads
+
+| | |
+| --- | --- |
+| Where | iOS: This iPhone > Downloads |
+| Scope | Device |
+
+- **Why**: music should play on a plane, abroad, or with weak signal, without the server.
+- **What it does**: shows the space used by downloaded songs. Remove all downloads deletes every downloaded song from the iPhone.
+- **Notes**: songs are in the Files app under On My iPhone > Sonalis. Downloaded songs always play from the iPhone, even online, which saves data.
+
+### Updates
+
+| | |
+| --- | --- |
+| Where | iOS: This iPhone > Updates |
+| Scope | Device |
+
+- **Why**: updating through SideStore by hand was too fiddly for family members.
+- **What it does**: shows the installed version and checks for a newer one. Sonalis also checks by itself and offers an update at most once a day. Update opens SideStore, which installs over the app and keeps your sign-in and downloads.
+- **Switch VPN with shortcuts**:
+  - **Why**: SideStore needs LocalDevVPN, but iOS runs one VPN at a time, so updating disconnects your usual VPN (such as Tailscale) and it had to be switched back by hand.
+  - **What it does**: with it on, Update runs your shortcut `Sonalis Update` (connect LocalDevVPN, then open the Shortcut Input as a URL). The next time you open Sonalis it runs `Sonalis VPN` (connect your usual VPN) and comes back.
+  - **Notes**: create both shortcuts once on each iPhone, with exactly these names.
+
+### Signature
+
+| | |
+| --- | --- |
+| Where | iOS: This iPhone > Signature |
+| Scope | Device |
+
+- **Why**: apps installed with a free Apple ID stop opening after 7 days, often without warning.
+- **What it does**: shows how many days are left before the signature expires.
+- **Notes**: refresh the app in SideStore, or install it again, before then. Your sign-in and downloads are kept. Hidden in builds without a signature.
+
+## Server (administrators)
+
+Web: Settings > Server. iOS: Settings > Server.
 
 ### Jellyfin server URL, API key, and Test connection
 
 | | |
 | --- | --- |
-| Where | Web: Settings > Connection. iOS: Jellyfin section. |
+| Where | Web: Settings > Server. iOS: Server > Jellyfin. |
 | Scope | Server |
 
 - **Why**: Sonalis does not keep its own music database. It reads the library, playlists, and accounts from Jellyfin.
@@ -114,25 +163,18 @@ Changes to account settings made on an iPhone without a connection are kept and 
 
 | | |
 | --- | --- |
-| Where | Web: Settings > Connection. iOS: Jellyfin section. |
+| Where | Web: Settings > Server. iOS: Server > Jellyfin. |
 | Scope | Server |
 
 - **Why**: guests have no Jellyfin account, but the library and playlists are read through one.
 - **What it does**: chooses the Jellyfin user whose library and playlists are used when nobody is signed in.
 - **Notes**: No default user keeps guests out of personal playlists.
 
-### Run the setup wizard again (web)
-
-- **Why**: the quickest way to fix a server that moved or a lost API key.
-- **What it does**: reopens the first-run wizard with the Jellyfin address, API key, music folder, language, and default accent color.
-
-## Storage (administrators)
-
 ### Music library folder
 
 | | |
 | --- | --- |
-| Where | Web: Settings > Storage. iOS: Jellyfin section. |
+| Where | Web: Settings > Server. iOS: Server > Jellyfin. |
 | Scope | Server |
 
 - **Why**: downloaded songs must land in the folder Jellyfin scans, or they never appear in the library.
@@ -141,22 +183,52 @@ Changes to account settings made on an iPhone without a connection are kept and 
   - In Docker it must match the mounted music volume (`/music` in the example compose file). An explicit `MUSIC_OUTPUT_DIR` environment value always wins.
   - The iOS app shows whether the folder exists on the server.
 
-## Permissions (administrators)
+### Run the setup wizard again (web)
+
+- **Why**: the quickest way to fix a server that moved or a lost API key.
+- **What it does**: reopens the first-run wizard with the Jellyfin address, API key, music folder, language, and default accent color.
 
 ### Users can edit lyrics
 
 | | |
 | --- | --- |
-| Where | Web: Preferences > Lyrics editing for users. iOS: Permissions. |
+| Where | Web: Settings > Server. iOS: Server > Permissions. |
 | Scope | Server |
 
 - **Why**: lyrics files are shared by everyone, so by default only administrators may change them. Some families want everyone to fix a line that comes in late.
-- **What it does**: lets every Jellyfin account edit synced lyrics in the web app and in the iOS beta editor. Administrators always can.
-- **Notes**: guests can never edit lyrics. Off by default.
+- **What it does**: lets every Jellyfin account use the lyrics editor in the web app (Edit lyrics in the lyrics view) and the iOS app (Edit lyrics in the full player's menu): search LRCLIB and pick a result, paste or import your own, add, delete, and time lines, save with or without times, or delete wrong lyrics. Administrators always can.
+- **Notes**: guests can never edit lyrics. Off by default. Synced lyrics are saved as `.lrc` next to the song, lyrics without times as `.txt`; the replaced or deleted file is kept on the server for 30 days.
+
+### Show other users' activity
+
+| | |
+| --- | --- |
+| Where | Web: Settings > Server > Administrator visibility. iOS: Server > Other users. |
+| Scope | Account |
+
+- **Why**: an administrator sometimes needs to check another person's downloads or playlists, but does not want them in every list all the time.
+- **What it does**: shows or hides the controls for viewing other users' activity and playlists.
+- **Notes**: it only changes what you see.
 
 ## Library (administrators)
 
-These live in the web app; constant bitrate MP3 and artist aliases are also in the iOS app.
+Web: Settings > Library. iOS: Settings > Library (constant bitrate MP3 and artist aliases).
+
+### Constant bitrate MP3
+
+| | |
+| --- | --- |
+| Where | Web: Settings > Library. iOS: Library. |
+| Scope | Server |
+
+- **Why**: a variable bitrate MP3 has no exact time-to-byte map, so an app streaming it can only estimate where a seek lands (iOS lands seconds off, which shifts synced lyrics). A constant bitrate MP3 seeks exactly.
+- **What it does**: converts the library's variable bitrate MP3 files to 320 kbps constant bitrate in the background: at startup, then every 6 hours, one file at a time at low CPU priority. Each file keeps its path, tags, cover, and lyrics, so Jellyfin, playlists, and favorites are unchanged.
+- **Notes**:
+  - Off by default. New downloads are always 320 kbps constant bitrate.
+  - The previous files are kept in `/app/data/replaced-files/` for 30 days and logged in `replaced-files.jsonl`.
+  - Files changed in the last 10 minutes wait for the next pass; the conversion pauses while a library import runs. Files that fail are listed in `/app/data/cbr-conversion.json` and retried only after they change.
+  - The status line shows the progress since the server started.
+  - Files added by hand are converted on the next pass. Until then the iOS app saves a copy of each streamed song while it plays and seeks on that copy.
 
 ### Import into library (web)
 
@@ -178,94 +250,9 @@ These live in the web app; constant bitrate MP3 and artist aliases are also in t
 
 | | |
 | --- | --- |
-| Where | Web: Settings > Library. iOS: Artist aliases. |
+| Where | Web: Settings > Library. iOS: Library > Artist aliases. |
 | Scope | Server |
 
 - **Why**: artists change names (for example `tha Supreme` became `thasup`). The catalog shows old releases under the old name, so they were not matched with the artist in your library.
 - **What it does**: maps a former or alternate name, as the catalog shows it, to the name used in your library. Album and artist pages then find those releases, and new downloads are filed under the library name.
 - **Notes**: aliases are also added automatically when an album turns up under another name. Existing files can be retagged with `python -m app.tools.tidy_library --alias "Old Name=New Name"`.
-
-### Constant bitrate MP3
-
-| | |
-| --- | --- |
-| Where | Web: Preferences > Constant bitrate MP3. iOS: Library. |
-| Scope | Server |
-
-- **Why**: a variable bitrate MP3 has no exact time-to-byte map, so an app streaming it can only estimate where a seek lands (iOS lands seconds off, which shifts synced lyrics). A constant bitrate MP3 seeks exactly.
-- **What it does**: converts the library's variable bitrate MP3 files to 320 kbps constant bitrate in the background: at startup, then every 6 hours, one file at a time at low CPU priority. Each file keeps its path, tags, cover, and lyrics, so Jellyfin, playlists, and favorites are unchanged.
-- **Notes**:
-  - Off by default. New downloads are always 320 kbps constant bitrate.
-  - The previous files are kept in `/app/data/replaced-files/` for 30 days and logged in `replaced-files.jsonl`.
-  - Files changed in the last 10 minutes wait for the next pass; the conversion pauses while a library import runs. Files that fail are listed in `/app/data/cbr-conversion.json` and retried only after they change.
-  - The status line shows the progress since the server started.
-  - Files added by hand are converted on the next pass. Until then the iOS app saves a copy of each streamed song while it plays and seeks on that copy.
-
-## iOS only
-
-### Server addresses
-
-| | |
-| --- | --- |
-| Where | iOS: Server |
-| Scope | Device |
-
-- **Why**: the same server is reached at a home address, over a VPN such as Tailscale, or through a domain, depending on where you are. A VPN can also get stuck while you are at home.
-- **What it does**: keeps a list of addresses of the same server, each marked Home network or Outside. The app uses the first home network address that answers, else the first other one that answers. The checkmark shows the address in use.
-- **When it checks**: at launch, back in the foreground, when the network changes (Wi-Fi, cellular, VPN), when the address in use stops answering, and when a song fails to stream (playback then continues on the new address).
-- **Notes**:
-  - Add address: you stay signed in when the address leads to the same Sonalis server; another server asks you to sign in there.
-  - New private IPs (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) and `.local` names start as Home network; others as Outside. Tap an address to change it or remove it.
-  - An `http://` address without a port is also tried on port `8000`.
-  - Status shows whether the server answers right now.
-
-### Downloads
-
-| | |
-| --- | --- |
-| Where | iOS: Downloads |
-| Scope | Device |
-
-- **Why**: music should play on a plane, abroad, or with weak signal, without the server.
-- **What it does**: shows the space used by downloaded songs. Remove all downloads deletes every downloaded song from the iPhone.
-- **Notes**: songs are in the Files app under On My iPhone > Sonalis. Downloaded songs always play from the iPhone, even online, which saves data.
-
-### Signature
-
-| | |
-| --- | --- |
-| Where | iOS: Signature |
-| Scope | Device |
-
-- **Why**: apps installed with a free Apple ID stop opening after 7 days, often without warning.
-- **What it does**: shows how many days are left before the signature expires.
-- **Notes**: refresh the app in SideStore, or install it again, before then. Your sign-in and downloads are kept. Hidden in builds without a signature.
-
-### Updates
-
-| | |
-| --- | --- |
-| Where | iOS: Updates |
-| Scope | Device |
-
-- **Why**: updating through SideStore by hand was too fiddly for family members.
-- **What it does**: shows the installed version and checks for a newer one. Sonalis also checks by itself and offers an update at most once a day. Update opens SideStore, which installs over the app and keeps your sign-in and downloads.
-- **Switch VPN with shortcuts**:
-  - **Why**: SideStore needs LocalDevVPN, but iOS runs one VPN at a time, so updating disconnects your usual VPN (such as Tailscale) and it had to be switched back by hand.
-  - **What it does**: with it on, Update runs your shortcut `Sonalis Update` (connect LocalDevVPN, then open the Shortcut Input as a URL). The next time you open Sonalis it runs `Sonalis VPN` (connect your usual VPN) and comes back.
-  - **Notes**: create both shortcuts once on each iPhone, with exactly these names.
-
-## Beta (iOS)
-
-Beta features are still being tested. Turn them on per iPhone.
-
-### Lyrics editor
-
-| | |
-| --- | --- |
-| Where | iOS: Beta (shown only to accounts allowed to edit lyrics) |
-| Scope | Device |
-
-- **Why**: lyrics that come in early or late were only fixable from a computer.
-- **What it does**: adds Edit lyrics to the full player's menu. While the song plays you can set a line to the current moment, nudge a line by 0.1 s, or shift the whole song by 0.5 s, then save to the server.
-- **Notes**: needs the [Users can edit lyrics](#users-can-edit-lyrics) permission (or an administrator account). A downloaded copy of the lyrics is updated at once. Check the result in the player after saving.

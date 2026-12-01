@@ -367,29 +367,58 @@ async def trim(path: str, start: float, end: float, item_id: str, user: str) -> 
 LYRICS_MAX_BYTES = 512 * 1024
 
 
-def lyrics_path(audio_path: str) -> str:
-    return os.path.splitext(audio_path)[0] + ".lrc"
+SYNCED_LINE = re.compile(r"^\s*\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]", re.MULTILINE)
 
 
-def read_lyrics(audio_path: str) -> Optional[str]:
-    """The `.lrc` sidecar text as stored on disk, or None when the track has none."""
-    path = lyrics_path(audio_path)
-    if not os.path.isfile(path):
-        return None
-    with open(path, encoding="utf-8-sig", errors="replace") as handle:
-        return handle.read(LYRICS_MAX_BYTES + 1)
+def lyrics_path(audio_path: str, synced: bool = True) -> str:
+    """Sidecar of a track's lyrics: `.lrc` for synced lyrics, `.txt` for plain ones (Jellyfin reads both)."""
+    return os.path.splitext(audio_path)[0] + (".lrc" if synced else ".txt")
 
 
-def write_lyrics(audio_path: str, content: str, item_id: str, user: str):
-    """Replace (or create) the `.lrc` sidecar; the previous one is backed up and logged like a file change."""
-    path = lyrics_path(audio_path)
+def is_synced(content: str) -> bool:
+    """True when the lyrics have at least one `[mm:ss.xx]` line."""
+    return bool(SYNCED_LINE.search(content or ""))
+
+
+def read_lyrics(audio_path: str) -> Optional[dict]:
+    """The lyrics sidecar as stored (`content`, `synced`): the `.lrc`, else the `.txt`; None without one."""
+    for synced in (True, False):
+        path = lyrics_path(audio_path, synced)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8-sig", errors="replace") as handle:
+                return {"content": handle.read(LYRICS_MAX_BYTES + 1), "synced": synced}
+    return None
+
+
+def write_lyrics(audio_path: str, content: str, item_id: str, user: str) -> bool:
+    """Replace (or create) the lyrics sidecar: `.lrc` when the text is synced, else `.txt`. The other kind is
+    removed, so a song never has both; every replaced or removed sidecar is backed up and logged. Returns `synced`."""
+    synced = is_synced(content)
+    path = lyrics_path(audio_path, synced)
+    other = lyrics_path(audio_path, not synced)
     existed = os.path.isfile(path)
     if existed:
         backup_and_log(path, item_id, "", user, {"lyrics_edit": True})
     tmp_dir = os.path.join(DATA_DIR, "replace-tmp")
     os.makedirs(tmp_dir, exist_ok=True)
-    tmp = os.path.join(tmp_dir, f"lrc-{os.getpid()}-{time.time_ns()}.lrc")
+    tmp = os.path.join(tmp_dir, f"lrc-{os.getpid()}-{time.time_ns()}{os.path.splitext(path)[1]}")
     with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(content)
     install_file(tmp, path, None if existed else audio_path)
+    if os.path.isfile(other):
+        backup_and_log(other, item_id, "", user, {"lyrics_edit": True, "removed": True})
+        os.remove(other)
+    return synced
+
+
+def delete_lyrics(audio_path: str, item_id: str, user: str) -> bool:
+    """Remove the track's lyrics sidecars (backed up and logged first). False when it had none."""
+    removed = False
+    for synced in (True, False):
+        path = lyrics_path(audio_path, synced)
+        if os.path.isfile(path):
+            backup_and_log(path, item_id, "", user, {"lyrics_edit": True, "removed": True})
+            os.remove(path)
+            removed = True
+    return removed
 
