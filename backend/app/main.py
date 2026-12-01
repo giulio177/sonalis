@@ -32,6 +32,7 @@ from app.services.library_layout import normalize_key, title_key
 from app.services.play_sync_service import PlaySync
 from app.services.remote_playback import RemotePlayback
 from app.services import catalog_service, file_replace_service
+from app.services.cbr_service import CbrConverter
 
 app = FastAPI(
     title="Sonalis API",
@@ -782,6 +783,10 @@ async def start_play_sync():
     PlaySync.start()
 
 @app.on_event("startup")
+async def start_cbr_conversion():
+    CbrConverter.start()
+
+@app.on_event("startup")
 async def start_session_cleanup():
     asyncio.create_task(purge_expired_sessions_loop())
 
@@ -1358,6 +1363,8 @@ async def get_settings(request: Request):
         "language": getattr(settings, "LANGUAGE", "en") or "en",
         "setup_completed": getattr(settings, "SETUP_COMPLETED", False),
         "lyrics_edit_users": bool(settings.LYRICS_EDIT_USERS),
+        "cbr_convert": bool(settings.CBR_CONVERT),
+        "cbr_status": CbrConverter.snapshot(),
         "jellyfin_music_paths": jellyfin_paths
     }
 
@@ -1370,7 +1377,10 @@ async def save_settings(payload: dict, request: Request):
             raise HTTPException(status_code=403, detail="Only an administrator can change the global configuration.")
     elif getattr(settings, "SETUP_COMPLETED", False) and not principal:
         raise HTTPException(status_code=401, detail="Sign in as an administrator to manage configuration.")
+    was_converting = bool(settings.CBR_CONVERT)
     save_webapp_config(payload)
+    if settings.CBR_CONVERT and not was_converting:
+        CbrConverter.poke()
 
     return {
         "success": True,

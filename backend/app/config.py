@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     ARTIST_ALIASES: Dict[str, str] = {}
     # Regular (non-administrator) Jellyfin accounts may edit synced lyrics.
     LYRICS_EDIT_USERS: bool = False
+    # Re-encode variable bitrate MP3 files in the library to constant bitrate in the background (exact seeks).
+    CBR_CONVERT: bool = False
 
     class Config:
         env_file = ".env"
@@ -75,6 +77,7 @@ def load_webapp_config():
             if isinstance(data.get("artist_aliases"), dict):
                 settings.ARTIST_ALIASES = {str(k): str(v) for k, v in data["artist_aliases"].items() if k and v}
             settings.LYRICS_EDIT_USERS = bool(data.get("lyrics_edit_users", False))
+            settings.CBR_CONVERT = bool(data.get("cbr_convert", False))
             if "language" in data:
                 settings.LANGUAGE = data["language"] or "en"
             if valid_accent(data.get("accent_color")):
@@ -118,6 +121,9 @@ def save_webapp_config(data: dict):
     lyrics_edit_users = data.get("lyrics_edit_users", settings.LYRICS_EDIT_USERS)
     if not isinstance(lyrics_edit_users, bool):
         lyrics_edit_users = settings.LYRICS_EDIT_USERS
+    cbr_convert = data.get("cbr_convert", settings.CBR_CONVERT)
+    if not isinstance(cbr_convert, bool):
+        cbr_convert = settings.CBR_CONVERT
     config_dict = {
         "music_dir": music_dir,
         "jellyfin_url": jellyfin_url,
@@ -129,6 +135,7 @@ def save_webapp_config(data: dict):
         "setup_completed": bool(setup_completed),
         "artist_aliases": dict(settings.ARTIST_ALIASES or {}),
         "lyrics_edit_users": lyrics_edit_users,
+        "cbr_convert": cbr_convert,
     }
 
     settings.MUSIC_OUTPUT_DIR = music_dir
@@ -140,6 +147,7 @@ def save_webapp_config(data: dict):
     settings.ACCENT_COLOR = accent_color
     settings.SETUP_COMPLETED = bool(setup_completed)
     settings.LYRICS_EDIT_USERS = lyrics_edit_users
+    settings.CBR_CONVERT = cbr_convert
 
     _write_config(config_dict)
 

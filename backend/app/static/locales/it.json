@@ -527,7 +527,11 @@
     "alias_error_alias_duplicate": "Quel nome ha già un alias.",
     "alias_error_invalid_aliases": "Inserisci entrambi i nomi (massimo 200 caratteri ciascuno).",
     "alias_error_config_not_saved": "Non è stato possibile salvare gli alias.",
-    "guide_link": "Guida alle impostazioni: cosa fa ogni impostazione e perché esiste"
+    "guide_link": "Guida alle impostazioni: cosa fa ogni impostazione e perché esiste",
+    "cbr_title": "MP3 a bitrate costante",
+    "cbr_description": "Converte in background i file MP3 a bitrate variabile della libreria in 320 kbps a bitrate costante, così le app saltano nei brani in streaming con precisione. I file precedenti restano per 30 giorni.",
+    "cbr_status_running": "Conversione in corso: {converted} fatti, {pending} mancanti, {failed} non riusciti.",
+    "cbr_status_idle": "Tutto aggiornato: {converted} convertiti dall'avvio del server, {failed} non riusciti."
   },
   "auth": {
     "checking_session": "Verifica della sessione…",

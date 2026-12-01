@@ -156,7 +156,7 @@ Changes to account settings made on an iPhone without a connection are kept and 
 
 ## Library (administrators)
 
-These live in the web app; artist aliases are also in the iOS app.
+These live in the web app; constant bitrate MP3 and artist aliases are also in the iOS app.
 
 ### Import into library (web)
 
@@ -185,18 +185,39 @@ These live in the web app; artist aliases are also in the iOS app.
 - **What it does**: maps a former or alternate name, as the catalog shows it, to the name used in your library. Album and artist pages then find those releases, and new downloads are filed under the library name.
 - **Notes**: aliases are also added automatically when an album turns up under another name. Existing files can be retagged with `python -m app.tools.tidy_library --alias "Old Name=New Name"`.
 
+### Constant bitrate MP3
+
+| | |
+| --- | --- |
+| Where | Web: Preferences > Constant bitrate MP3. iOS: Library. |
+| Scope | Server |
+
+- **Why**: a variable bitrate MP3 has no exact time-to-byte map, so an app streaming it can only estimate where a seek lands (iOS lands seconds off, which shifts synced lyrics). A constant bitrate MP3 seeks exactly.
+- **What it does**: converts the library's variable bitrate MP3 files to 320 kbps constant bitrate in the background: at startup, then every 6 hours, one file at a time at low CPU priority. Each file keeps its path, tags, cover, and lyrics, so Jellyfin, playlists, and favorites are unchanged.
+- **Notes**:
+  - Off by default. New downloads are always 320 kbps constant bitrate.
+  - The previous files are kept in `/app/data/replaced-files/` for 30 days and logged in `replaced-files.jsonl`.
+  - Files changed in the last 10 minutes wait for the next pass; the conversion pauses while a library import runs. Files that fail are listed in `/app/data/cbr-conversion.json` and retried only after they change.
+  - The status line shows the progress since the server started.
+  - Files added by hand are converted on the next pass. Until then the iOS app saves a copy of each streamed song while it plays and seeks on that copy.
+
 ## iOS only
 
-### Server address
+### Server addresses
 
 | | |
 | --- | --- |
 | Where | iOS: Server |
 | Scope | Device |
 
-- **Why**: the same server is reached at a home address, over a VPN such as Tailscale, or through a domain, depending on where you are.
-- **What it does**: changes the address this iPhone uses. You stay signed in when the address leads to the same Sonalis server; another server asks you to sign in there.
-- **Notes**: an `http://` address without a port is also tried on port `8000`. Status shows whether the server answers right now.
+- **Why**: the same server is reached at a home address, over a VPN such as Tailscale, or through a domain, depending on where you are. A VPN can also get stuck while you are at home.
+- **What it does**: keeps a list of addresses of the same server, each marked Home network or Outside. The app uses the first home network address that answers, else the first other one that answers. The checkmark shows the address in use.
+- **When it checks**: at launch, back in the foreground, when the network changes (Wi-Fi, cellular, VPN), when the address in use stops answering, and when a song fails to stream (playback then continues on the new address).
+- **Notes**:
+  - Add address: you stay signed in when the address leads to the same Sonalis server; another server asks you to sign in there.
+  - New private IPs (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) and `.local` names start as Home network; others as Outside. Tap an address to change it or remove it.
+  - An `http://` address without a port is also tried on port `8000`.
+  - Status shows whether the server answers right now.
 
 ### Downloads
 

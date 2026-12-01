@@ -182,7 +182,8 @@ class DownloadManager:
             "yt_dlp",
             "--extract-audio",
             "--audio-format", "mp3",
-            "--audio-quality", "0",
+            # Constant bitrate: players seek a stream exactly (a variable bitrate MP3 lands seconds off on iOS).
+            "--audio-quality", "320K",
             "--no-cache-dir",
             "--output", os.path.join(dest_dir, stem.replace("%", "%%") + ".%(ext)s"),
             "--no-playlist",
@@ -324,7 +325,9 @@ class DownloadManager:
             os.makedirs(tmp_dir, exist_ok=True)
             fmt = file_replace_service.output_format(old_path)
             proc = await asyncio.create_subprocess_exec(
-                sys.executable, "-m", "yt_dlp", "--extract-audio", "--audio-format", fmt, "--audio-quality", "0",
+                sys.executable, "-m", "yt_dlp", "--extract-audio", "--audio-format", fmt,
+                # MP3 at constant bitrate, like new downloads (exact seeks); other formats at the best quality.
+                "--audio-quality", "320K" if fmt == "mp3" else "0",
                 "--no-cache-dir", "--no-playlist", "--default-search", "ytsearch", "--output", tmp_base + ".%(ext)s",
                 source, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
             self._procs[job.job_id] = proc
