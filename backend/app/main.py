@@ -990,13 +990,41 @@ async def get_play_history(request: Request, limit: int = 100):
             pass
     return _with_live_flags(UserDataService.list_plays(user_id=principal.get("id"), limit=limit), principal.get("id"))
 
+@app.get("/api/stats/listening")
+async def get_listening_stats(
+    request: Request,
+    period: str = "month",
+    year: Optional[int] = None,
+    tz_offset: int = 0,
+):
+    principal = require_app_user(request)
+    if not principal.get("is_guest"):
+        try:
+            await asyncio.wait_for(PlaySync.sync(principal.get("id")), timeout=4)
+        except asyncio.TimeoutError:
+            pass
+    return UserDataService.listening_stats(
+        user_id=UserDataService._user_id(principal),
+        period=period,
+        year=year,
+        tz_offset_min=tz_offset,
+    )
+
 @app.post("/api/history/plays")
 async def create_play_history(payload: dict, request: Request):
     principal = require_app_user(request)
     source = payload.get("source", "preview")
     if source not in {"preview", "jellyfin", "downloaded"}:
         raise HTTPException(status_code=400, detail="Invalid playback source.")
-    play_id = UserDataService.record_play(principal, payload.get("track") or {}, source=source)
+    played_at = payload.get("played_at")
+    listened = payload.get("listened") or 0.0
+    play_id = UserDataService.record_play(
+        principal,
+        payload.get("track") or {},
+        source=source,
+        played_at=played_at,
+        listened=listened,
+    )
     return {"recorded": play_id is not None, "id": play_id}
 
 @app.post("/api/history/plays/{play_id}/progress")

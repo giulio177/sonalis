@@ -5432,6 +5432,238 @@
         .edit-actions .btn-secondary svg { width: 16px; height: 16px; fill: currentColor; }
         .edit-actions .btn-primary { margin-left: auto; }
         #editBody { display: flex; flex-direction: column; gap: 14px; }
+
+        /* Listening Stats & Wrapped Replay */
+        body.is-guest .settings-stats-entry { display: none !important; }
+        .settings-stats-entry {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%;
+            margin-top: 14px; padding: 14px 18px; border-radius: var(--r-lg, 18px); text-align: left; cursor: pointer;
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), .14), rgba(255,255,255,.04));
+            border: 1px solid rgba(var(--accent-rgb), .28); color: var(--text-primary);
+            transition: transform .16s ease, border-color .16s ease, background .16s ease;
+        }
+        .settings-stats-entry:hover { transform: translateY(-1px); border-color: rgba(var(--accent-rgb), .5); background: linear-gradient(135deg, rgba(var(--accent-rgb), .2), rgba(255,255,255,.06)); }
+        .settings-stats-entry-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .settings-stats-icon {
+            width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center;
+            background: rgba(var(--accent-rgb), .18); color: var(--accent-soft, var(--accent));
+        }
+        .settings-stats-icon svg { width: 20px; height: 20px; fill: currentColor; }
+        .settings-stats-copy strong { display: block; font-size: var(--fs-md); font-weight: 700; }
+        .settings-stats-copy span { display: block; font-size: var(--fs-sm); color: var(--text-secondary); margin-top: 2px; }
+        .settings-stats-chev { width: 18px; height: 18px; fill: var(--text-tertiary); flex-shrink: 0; }
+
+        .rail-stats-btn, .rail-wrapped-btn {
+            width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px;
+            text-align: left; cursor: pointer; color: var(--text-primary);
+            border: 1px solid rgba(var(--accent-rgb), .24);
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), .14), rgba(255,255,255,.03));
+            transition: transform .16s ease, border-color .16s ease;
+        }
+        .rail-stats-btn:hover, .rail-wrapped-btn:hover { transform: translateY(-1px); border-color: rgba(var(--accent-rgb), .48); }
+        .rail-wrapped-btn {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), .32), rgba(var(--accent-2-rgb, var(--accent-rgb)), .14));
+            border-color: rgba(var(--accent-rgb), .45);
+        }
+        .rail-stats-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-soft, var(--accent)); }
+        .rail-stats-title { font-size: var(--fs-md); font-weight: 700; line-height: 1.25; }
+        .rail-stats-sub { font-size: var(--fs-xs); color: var(--text-secondary); line-height: 1.35; }
+        .insight-open-stats {
+            width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 11px; cursor: pointer;
+            font-size: var(--fs-xs); font-weight: 700; color: var(--accent-soft, var(--accent));
+            background: rgba(var(--accent-rgb), .12); border: 1px solid rgba(var(--accent-rgb), .28);
+            transition: background .15s ease, border-color .15s ease;
+        }
+        .insight-open-stats:hover { background: rgba(var(--accent-rgb), .2); border-color: rgba(var(--accent-rgb), .45); }
+
+        .stats-modal-box {
+            max-width: 880px; width: min(94vw, 880px); max-height: 88vh; display: flex; flex-direction: column;
+            text-align: left; padding: 0; overflow: hidden;
+        }
+        .stats-modal-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            padding: 20px 24px 14px; border-bottom: 1px solid rgba(255,255,255,.08); flex-shrink: 0;
+        }
+        .stats-modal-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+        .stats-modal-head p { margin: 3px 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+        .stats-modal-body { padding: 18px 24px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+        .stats-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .stats-periods {
+            display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
+            background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+        }
+        .stats-period-btn {
+            border: 0; background: transparent; color: var(--text-secondary); padding: 7px 14px; border-radius: 9px;
+            font-size: var(--fs-sm); font-weight: 600; cursor: pointer; transition: background .15s ease, color .15s ease;
+        }
+        .stats-period-btn[aria-pressed="true"] { background: rgba(var(--accent-rgb), .24); color: var(--text-primary); }
+        .stats-years { display: flex; flex-wrap: wrap; gap: 6px; }
+        .stats-year-chip {
+            border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--text-secondary);
+            padding: 5px 11px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
+        }
+        .stats-year-chip[aria-pressed="true"] { border-color: rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .22); color: var(--text-primary); }
+        .stats-replay-cta {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+            padding: 16px 20px; border-radius: 16px;
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), .26), rgba(var(--accent-2-rgb, var(--accent-rgb)), .1));
+            border: 1px solid rgba(var(--accent-rgb), .38);
+        }
+        .stats-replay-cta h3 { margin: 0; font-size: var(--fs-md); font-weight: 800; }
+        .stats-replay-cta p { margin: 3px 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+        .stats-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .stats-kpi {
+            padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .stats-kpi-label { font-size: var(--fs-xs); font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .05em; }
+        .stats-kpi-val { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+        .stats-kpi-sub { font-size: var(--fs-xs); color: var(--text-secondary); }
+        .stats-card {
+            padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .stats-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .stats-card-head h3 { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+        .stats-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .stats-card-actions .btn-secondary { padding: 6px 12px; font-size: var(--fs-xs); }
+        .stats-chart {
+            display: flex; align-items: flex-end; gap: 4px; height: 112px; padding-top: 12px;
+        }
+        .stats-bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+        .stats-bar-track { width: 100%; max-width: 24px; flex: 1; display: flex; align-items: flex-end; background: rgba(255,255,255,.04); border-radius: 6px; overflow: hidden; }
+        .stats-bar-fill { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--accent), rgba(var(--accent-rgb), .45)); min-height: 2px; transition: height .25s ease; }
+        .stats-bar-label { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .stats-rank-list { display: flex; flex-direction: column; gap: 6px; }
+        .stats-rank-row {
+            display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; width: 100%;
+            background: rgba(255,255,255,.025); border: 1px solid transparent; color: var(--text-primary);
+            text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease;
+        }
+        .stats-rank-row:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
+        .stats-rank-num { width: 22px; text-align: center; font-size: var(--fs-xs); font-weight: 800; color: var(--text-tertiary); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+        .stats-rank-row:nth-child(-n+3) .stats-rank-num { color: var(--accent-soft, var(--accent)); }
+        .stats-rank-art { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; background: rgba(255,255,255,.06); flex-shrink: 0; }
+        .stats-rank-art.is-round { border-radius: 50%; }
+        .stats-rank-copy { flex: 1; min-width: 0; }
+        .stats-rank-title { font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stats-rank-sub { font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .stats-rank-meta { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .stats-rank-plays { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--text-primary); }
+        .stats-rank-mins { display: block; font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+        .stats-share-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.07); margin-top: 5px; overflow: hidden; }
+        .stats-share-bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+        .stats-albums-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; }
+        .stats-album-card {
+            display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 13px; text-align: left; cursor: pointer;
+            background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); color: var(--text-primary);
+            transition: transform .15s ease, border-color .15s ease;
+        }
+        .stats-album-card:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), .4); }
+        .stats-album-card img { width: 100%; aspect-ratio: 1; border-radius: 9px; object-fit: cover; background: rgba(255,255,255,.06); }
+        .stats-album-name { font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stats-album-sub { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stats-habits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .stats-tod-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.06); gap: 2px; }
+        .stats-tod-seg { height: 100%; min-width: 2px; }
+        .stats-tod-seg.is-morning { background: rgba(var(--accent-rgb), .95); }
+        .stats-tod-seg.is-afternoon { background: rgba(var(--accent-rgb), .7); }
+        .stats-tod-seg.is-evening { background: rgba(var(--accent-rgb), .46); }
+        .stats-tod-seg.is-night { background: rgba(var(--accent-rgb), .26); }
+        .stats-tod-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; font-size: var(--fs-xs); color: var(--text-secondary); }
+        .stats-tod-legend span { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .stats-tod-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; flex-shrink: 0; }
+        .stats-habit-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .stats-habit-pill { flex: 1; min-width: 170px; padding: 11px 13px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+        .stats-habit-pill small { display: block; font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+        .stats-habit-pill strong { display: block; font-size: var(--fs-sm); font-weight: 700; margin-top: 3px; }
+        .stats-empty { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+        .stats-empty h3 { margin: 0 0 8px; color: var(--text-primary); }
+
+        /* Full-screen Wrapped Story Modal */
+        .wrapped-overlay {
+            position: fixed; inset: 0; z-index: 12000; display: none; align-items: center; justify-content: center;
+            background: rgba(5, 5, 10, .86); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+            padding: 16px;
+        }
+        .wrapped-overlay.open { display: flex; }
+        .wrapped-stage {
+            position: relative; width: min(100%, 440px); height: min(760px, 92vh); border-radius: 26px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,.14); box-shadow: 0 28px 90px rgba(0,0,0,.65);
+            display: flex; flex-direction: column; user-select: none; -webkit-user-select: none;
+            background: radial-gradient(circle at 20% 15%, rgba(var(--accent-rgb), .42), transparent 58%),
+                        radial-gradient(circle at 85% 85%, rgba(var(--accent-2-rgb, var(--accent-rgb)), .28), transparent 55%),
+                        #0a0a12;
+        }
+        .wrapped-progress { position: relative; z-index: 4; display: flex; gap: 5px; padding: 14px 16px 8px; }
+        .wrapped-progress-seg { flex: 1; height: 3px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; }
+        .wrapped-progress-fill { height: 100%; width: 0%; background: #fff; border-radius: 999px; }
+        .wrapped-progress-seg.is-done .wrapped-progress-fill { width: 100%; }
+        .wrapped-top {
+            position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+            padding: 4px 16px 8px; gap: 10px;
+        }
+        .wrapped-badge { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.8); }
+        .wrapped-top-actions { display: flex; align-items: center; gap: 8px; }
+        .wrapped-icon-btn {
+            width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16);
+            background: rgba(0,0,0,.32); color: #fff; display: grid; place-items: center; cursor: pointer;
+            transition: background .15s ease;
+        }
+        .wrapped-icon-btn:hover { background: rgba(255,255,255,.16); }
+        .wrapped-icon-btn svg { width: 17px; height: 17px; fill: currentColor; }
+        .wrapped-slide-wrap {
+            position: relative; z-index: 3; flex: 1; display: flex; flex-direction: column; justify-content: center;
+            padding: 16px 26px 28px; overflow-y: auto; animation: wrappedSlideIn .35s ease; pointer-events: none;
+        }
+        .wrapped-stage.is-summary .wrapped-slide-wrap { pointer-events: auto; }
+        @keyframes wrappedSlideIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+        .wrapped-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-soft, #fff); margin-bottom: 10px; }
+        .wrapped-headline { font-size: 2.1rem; font-weight: 900; line-height: 1.08; margin: 0 0 12px; letter-spacing: -.02em; }
+        .wrapped-sub { font-size: 1rem; color: rgba(255,255,255,.8); line-height: 1.45; margin: 0; }
+        .wrapped-art {
+            width: 210px; height: 210px; border-radius: 20px; object-fit: cover; margin: 12px auto 18px;
+            box-shadow: 0 18px 46px rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.16);
+            background: rgba(255,255,255,.08); display: block;
+        }
+        .wrapped-art.is-round { border-radius: 50%; }
+        .wrapped-stat-chip {
+            display: inline-block; margin-top: 14px; padding: 8px 14px; border-radius: 999px;
+            background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.18);
+            font-size: var(--fs-sm); font-weight: 700; color: #fff;
+        }
+        .wrapped-top5 { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+        .wrapped-top5-row {
+            display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 14px;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1);
+        }
+        .wrapped-top5-row img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+        .wrapped-top5-num { font-size: 1rem; font-weight: 900; width: 20px; text-align: center; color: var(--accent-soft, #fff); flex-shrink: 0; }
+        .wrapped-top5-info { min-width: 0; flex: 1; }
+        .wrapped-top5-info strong { display: block; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wrapped-top5-info span { display: block; font-size: var(--fs-xs); color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wrapped-summary-card {
+            margin-top: 14px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.16); display: flex; flex-direction: column; gap: 10px;
+        }
+        .wrapped-summary-row { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); }
+        .wrapped-summary-row span { color: rgba(255,255,255,.68); }
+        .wrapped-summary-row strong { text-align: right; max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wrapped-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; position: relative; z-index: 5; pointer-events: auto; }
+        .wrapped-actions button { width: 100%; justify-content: center; }
+        .wrapped-tap-prev, .wrapped-tap-next {
+            position: absolute; top: 68px; bottom: 0; z-index: 2; border: 0; background: transparent; cursor: pointer;
+        }
+        .wrapped-tap-prev { left: 0; width: 32%; }
+        .wrapped-tap-next { right: 0; width: 68%; }
+
+        @media (max-width: 720px) {
+            .stats-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stats-habits-grid { grid-template-columns: 1fr; }
+            .stats-modal-box { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
+            .wrapped-overlay { padding: 0; }
+            .wrapped-stage { width: 100vw; height: 100vh; max-width: none; border-radius: 0; border: 0; }
+        }
     </style>
 </head>
 <body class="app-booting">
@@ -5590,6 +5822,8 @@
                 </div>
                 </div>
                 <aside class="search-rail" id="searchRail" data-i18n-aria-label="rail.label" aria-label="Shortcuts" hidden>
+                    <section class="insight-card rail-card" id="railWrappedBanner" hidden></section>
+                    <section class="insight-card rail-card" id="railStatsCard" hidden></section>
                     <section class="insight-card rail-card" id="railRecentPlays" hidden>
                         <h3 class="insight-title" data-i18n="rail.jump_back_in">Jump back in</h3>
                         <ul class="rail-list" role="list"></ul>
@@ -5865,6 +6099,19 @@
                         <button type="button" class="btn-danger-ghost" onclick="logoutUser()" data-i18n="settings.btn_logout">Sign Out</button>
                     </div>
                 </section>
+
+                <button type="button" class="settings-stats-entry" id="settingsStatsEntry" onclick="openStatsModal()">
+                    <span class="settings-stats-entry-left">
+                        <span class="settings-stats-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 20h3V10H4v10zm6 0h3V4h-3v16zm6 0h3v-7h-3v7z"/></svg>
+                        </span>
+                        <span class="settings-stats-copy">
+                            <strong data-i18n="stats.title">Listening stats</strong>
+                            <span data-i18n="stats.subtitle">Your listening summary and Replay</span>
+                        </span>
+                    </span>
+                    <svg class="settings-stats-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.29 6.71L14.58 12l-5.29 5.29 1.42 1.42L17.42 12l-6.71-6.71z"/></svg>
+                </button>
 
                 <p class="settings-guide-link">
                     <a class="btn-link" href="https://github.com/giulio177/sonalis/blob/main/docs/SETTINGS.md" target="_blank" rel="noopener" data-i18n="settings.guide_link">Settings guide: what each setting does and why it exists</a>
@@ -6569,6 +6816,41 @@
                 <button type="button" class="btn-secondary" onclick="closeDuplicatesReview()" data-i18n="common.cancel">Cancel</button>
                 <button type="button" class="btn-primary dup-apply" id="duplicatesApplyBtn" onclick="applyDuplicateDecisions()">Remove</button>
             </footer>
+        </div>
+    </div>
+
+    <!-- Listening Stats Modal -->
+    <div id="statsModal" class="alert-popup-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle" onclick="if(event.target===this) closeStatsModal()">
+        <div class="alert-popup-box stats-modal-box">
+            <header class="stats-modal-head">
+                <div>
+                    <h2 id="statsModalTitle" data-i18n="stats.title">Listening stats</h2>
+                    <p id="statsModalSubtitle" data-i18n="stats.subtitle">Your listening summary and Replay</p>
+                </div>
+                <button type="button" class="jelly-btn-icon-subtle stats-modal-close" onclick="closeStatsModal()" data-i18n-aria-label="common.close" aria-label="Close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+            </header>
+            <div class="stats-modal-body" id="statsModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Wrapped / Replay Story Modal -->
+    <div id="wrappedModal" class="wrapped-overlay" role="dialog" aria-modal="true" aria-labelledby="wrappedBadgeTitle" onclick="if(event.target===this) closeWrappedModal()">
+        <div class="wrapped-stage" id="wrappedStage">
+            <div class="wrapped-progress" id="wrappedProgress"></div>
+            <div class="wrapped-top">
+                <span class="wrapped-badge" id="wrappedBadgeTitle">SONALIS REPLAY</span>
+                <div class="wrapped-top-actions">
+                    <button type="button" class="wrapped-icon-btn" id="wrappedAudioBtn" onclick="toggleWrappedAudio()" aria-label="Pause background song"></button>
+                    <button type="button" class="wrapped-icon-btn" onclick="closeWrappedModal()" data-i18n-aria-label="common.close" aria-label="Close">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <button type="button" class="wrapped-tap-prev" onclick="stepWrappedSlide(-1)" data-i18n-aria-label="wrapped.prev_slide" aria-label="Previous slide"></button>
+            <button type="button" class="wrapped-tap-next" onclick="stepWrappedSlide(1)" data-i18n-aria-label="wrapped.next_slide" aria-label="Next slide"></button>
+            <div class="wrapped-slide-wrap" id="wrappedSlideBody"></div>
         </div>
     </div>
 
@@ -8201,7 +8483,8 @@
                         <div class="insight-stat"><strong>${formatCount(artists.size)}</strong><span>${escapeHtml(t('insights.artists_7_days'))}</span></div>
                     </div></section>
                     <section class="insight-card"><h3 class="insight-title">${escapeHtml(t('insights.plays_per_day'))}</h3>${insightBarsHtml(stamps, 'insights.plays_unit')}</section>
-                    ${insightTopHtml(top, 'insights.top_artists', 'insights.plays_unit')}`;
+                    ${insightTopHtml(top, 'insights.top_artists', 'insights.plays_unit')}
+                    <button type="button" class="insight-open-stats" onclick="openStatsModal()">${escapeHtml(t('stats.open_full'))}</button>`;
             }
             aside.innerHTML = html;
             aside.hidden = false;
@@ -15494,10 +15777,12 @@
                 card.querySelector('.rail-list').innerHTML = rows.join('');
             };
             const row = (cover, title, sub, action) => `<li><button type="button" class="rail-row" onclick="${action}"><img src="${escapeHtml(cover)}" alt="" loading="lazy" onerror="artFallback(this)"><span><span class="rail-row-title">${escapeHtml(title)}</span><span class="rail-row-sub">${escapeHtml(sub)}</span></span></button></li>`;
-            const [plays, downloads] = await Promise.all([
+            const [plays, downloads, monthStats] = await Promise.all([
                 fetch('/api/history/plays?limit=40').then(r => r.ok ? r.json() : []).catch(() => []),
                 fetch('/api/history/downloads?limit=40').then(r => r.ok ? r.json() : []).catch(() => []),
+                fetch(`/api/stats/listening?period=month&tz_offset=${encodeURIComponent(String(new Date().getTimezoneOffset()))}`).then(r => r.ok ? r.json() : null).catch(() => null),
             ]);
+            renderRailStats(monthStats);
             const seen = new Set();
             fill('railRecentPlays', plays.filter(p => p.source === 'jellyfin' && p.track_id && !seen.has(p.track_id) && seen.add(p.track_id)).slice(0, 5).map(p =>
                 row(`/api/jellyfin/image/${encodeURIComponent(p.track_id)}`, p.title, [p.artist, p.album].filter(Boolean).join(' · '),
@@ -15659,6 +15944,720 @@
             }, true);
             window.addEventListener('resize', () => close());
             document.addEventListener('scroll', event => { if (popover && !popover.contains(event.target)) place(); }, true);
+        })();
+
+        // Listening Stats & Wrapped Replay (Web App)
+        (function() {
+            const SLIDE_MS = 6500;
+            const statsState = { period: 'month', year: new Date().getFullYear(), data: null, loading: false, saving: false };
+            const wrappedState = {
+                open: false,
+                slides: [],
+                index: 0,
+                data: null,
+                period: 'month',
+                year: null,
+                paused: false,
+                rafId: 0,
+                startedAt: 0,
+                elapsed: 0,
+                startedAudio: false,
+                audioPlaying: false,
+                keepPlayingOnClose: false,
+            };
+
+            function wrappedSpotlightYear() {
+                const now = new Date();
+                const m = now.getMonth() + 1;
+                if (m === 12) return now.getFullYear();
+                if (m === 1) return now.getFullYear() - 1;
+                return null;
+            }
+
+            function formatDurationMinutes(minutes) {
+                const m = Math.max(0, Math.round(Number(minutes) || 0));
+                if (m < 60) return t('stats.minutes_short', { minutes: formatCount(m) });
+                const h = Math.floor(m / 60);
+                const rem = m % 60;
+                return t('stats.hours_short', { hours: formatCount(h), minutes: rem });
+            }
+
+            function periodLabel(period, year) {
+                if (period === 'week') return t('stats.period_week_label');
+                if (period === 'month') return t('stats.period_month_label');
+                if (period === 'year') return t('stats.period_year_label', { year: year || new Date().getFullYear() });
+                return t('stats.period_all_label');
+            }
+
+            function shortDateLabel(isoDate) {
+                if (!isoDate) return '';
+                const d = new Date(isoDate + 'T12:00:00');
+                if (Number.isNaN(d.getTime())) return isoDate;
+                return d.toLocaleDateString(activityLocale(), { month: 'short', day: 'numeric' });
+            }
+
+            function weekdayShort(dayIndex) {
+                // Backend uses 0=Mon .. 6=Sun; 2024-01-01 was a Monday.
+                const d = new Date(2024, 0, 1 + (dayIndex % 7));
+                return d.toLocaleDateString(activityLocale(), { weekday: 'short' });
+            }
+
+            function weekdayLong(dayIndex) {
+                const d = new Date(2024, 0, 1 + (dayIndex % 7));
+                return d.toLocaleDateString(activityLocale(), { weekday: 'long' });
+            }
+
+            function monthShort(monthNum) {
+                const d = new Date(2024, Math.max(0, (monthNum || 1) - 1), 1);
+                return d.toLocaleDateString(activityLocale(), { month: 'short' });
+            }
+
+            function timelineLabel(bucket, index, total) {
+                if (bucket.kind === 'year') return String(bucket.year || bucket.key);
+                if (bucket.kind === 'month') return monthShort(bucket.month);
+                if (total <= 7 && typeof bucket.weekday === 'number') return weekdayShort(bucket.weekday);
+                if (index === 0 || index === total - 1 || index % 5 === 0) return String(bucket.day || '');
+                return '';
+            }
+
+            function statTrackToQueueItem(track) {
+                const id = track.id;
+                return {
+                    id,
+                    title: track.title || '',
+                    artist: track.artist || '',
+                    album: track.album || '',
+                    stream_url: `/api/jellyfin/stream/${encodeURIComponent(id)}`,
+                    cover_url: track.cover_url || `/api/jellyfin/image/${encodeURIComponent(id)}`,
+                };
+            }
+
+            function playStatTracks(tracks) {
+                const playable = (tracks || []).filter(tr => tr && tr.id).map(statTrackToQueueItem);
+                if (!playable.length) return;
+                playQueue = playable;
+                queueOrderBeforeShuffle = null;
+                playQueueAt(0);
+            }
+
+            async function saveTopPlaylistFromStats(data, btnEl) {
+                const tracks = (data?.top_tracks || []).filter(tr => tr && tr.id).slice(0, 25);
+                if (!tracks.length || statsState.saving) return;
+                statsState.saving = true;
+                const prevText = btnEl ? btnEl.textContent : '';
+                if (btnEl) { btnEl.disabled = true; btnEl.textContent = t('stats.playlist_saving'); }
+                const name = data.period === 'year' && data.year
+                    ? t('stats.playlist_name_year', { year: data.year })
+                    : t('stats.playlist_name_period', { period: periodLabel(data.period, data.year) });
+                try {
+                    const response = await fetch('/api/jellyfin/playlists', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, item_ids: tracks.map(tr => tr.id) }),
+                    });
+                    if (!response.ok) throw new Error(String(response.status));
+                    invalidateJellyfinCachedJson('playlists');
+                    invalidateJellyfinCachedJson('menu-playlists');
+                    invalidateJellyfinCachedJson('menu-playlists:all');
+                    await loadPlaylists();
+                    showAlertPopup(t('common.success'), t('stats.playlist_saved', { name }), true);
+                } catch (err) {
+                    showAlertPopup(t('common.error'), t('stats.playlist_error'));
+                } finally {
+                    statsState.saving = false;
+                    if (btnEl) { btnEl.disabled = false; btnEl.textContent = prevText; }
+                }
+            }
+
+            function renderRailStats(monthStats) {
+                const wrappedCard = document.getElementById('railWrappedBanner');
+                const statsCard = document.getElementById('railStatsCard');
+                const spotYear = wrappedSpotlightYear();
+                const hasPlays = Boolean(monthStats?.summary?.total_plays || (monthStats?.available_years || []).length);
+                if (wrappedCard) {
+                    if (spotYear && hasPlays) {
+                        wrappedCard.hidden = false;
+                        wrappedCard.innerHTML = `<button type="button" class="rail-wrapped-btn" onclick="openWrappedForPeriod('year', ${spotYear})">
+                            <span class="rail-stats-eyebrow">${escapeHtml(t('stats.year_end_badge'))}</span>
+                            <span class="rail-stats-title">${escapeHtml(t('stats.year_end_title', { year: spotYear }))}</span>
+                            <span class="rail-stats-sub">${escapeHtml(t('stats.year_end_sub'))}</span>
+                        </button>`;
+                    } else {
+                        wrappedCard.hidden = true;
+                        wrappedCard.innerHTML = '';
+                    }
+                }
+                if (statsCard) {
+                    if (monthStats && hasPlays) {
+                        const mins = formatDurationMinutes(monthStats.summary?.total_minutes || 0);
+                        const topArtist = monthStats.top_artists?.[0]?.artist;
+                        statsCard.hidden = false;
+                        statsCard.innerHTML = `<button type="button" class="rail-stats-btn" onclick="openStatsModal()">
+                            <span class="rail-stats-eyebrow">${escapeHtml(t('stats.title'))}</span>
+                            <span class="rail-stats-title">${escapeHtml(t('stats.home_card_sub', { time: mins }))}</span>
+                            <span class="rail-stats-sub">${escapeHtml(topArtist ? t('stats.home_card_top_artist', { artist: topArtist }) : t('stats.subtitle'))}</span>
+                        </button>`;
+                    } else {
+                        statsCard.hidden = true;
+                        statsCard.innerHTML = '';
+                    }
+                }
+            }
+            window.renderRailStats = renderRailStats;
+
+            async function fetchStatsData(period, year) {
+                const params = new URLSearchParams({
+                    period,
+                    tz_offset: String(new Date().getTimezoneOffset()),
+                });
+                if (period === 'year' && year) params.set('year', String(year));
+                const res = await fetch('/api/stats/listening?' + params.toString());
+                if (!res.ok) throw new Error(String(res.status));
+                return res.json();
+            }
+
+            async function loadStatsModalData() {
+                const body = document.getElementById('statsModalBody');
+                if (!body) return;
+                statsState.loading = true;
+                body.innerHTML = `<div class="stats-empty"><p>${escapeHtml(t('stats.loading'))}</p></div>`;
+                try {
+                    const data = await fetchStatsData(statsState.period, statsState.year);
+                    statsState.data = data;
+                    if (data.year) statsState.year = data.year;
+                    renderStatsModal();
+                } catch (err) {
+                    body.innerHTML = `<div class="stats-empty"><h3>${escapeHtml(t('common.error'))}</h3><p>${escapeHtml(t('stats.error'))}</p></div>`;
+                } finally {
+                    statsState.loading = false;
+                }
+            }
+
+            function renderStatsModal() {
+                const body = document.getElementById('statsModalBody');
+                const data = statsState.data;
+                if (!body || !data) return;
+                const periods = [
+                    { id: 'week', label: t('stats.period_week') },
+                    { id: 'month', label: t('stats.period_month') },
+                    { id: 'year', label: t('stats.period_year') },
+                    { id: 'all', label: t('stats.period_all') },
+                ];
+                const years = data.available_years || [];
+                const periodTabsHtml = `<div class="stats-controls">
+                    <div class="stats-periods" role="group">${periods.map(p =>
+                        `<button type="button" class="stats-period-btn" aria-pressed="${statsState.period === p.id}" onclick="setStatsPeriod('${p.id}')">${escapeHtml(p.label)}</button>`).join('')}
+                    </div>
+                    ${statsState.period === 'year' && years.length > 1 ? `<div class="stats-years">${years.map(y =>
+                        `<button type="button" class="stats-year-chip" aria-pressed="${Number(statsState.year) === Number(y)}" onclick="setStatsYear(${Number(y)})">${y}</button>`).join('')}</div>` : ''}
+                </div>`;
+
+                const summary = data.summary || {};
+                if (!summary.total_plays) {
+                    body.innerHTML = periodTabsHtml + `<div class="stats-empty"><h3>${escapeHtml(t('stats.empty_title'))}</h3><p>${escapeHtml(t('stats.empty_body'))}</p></div>`;
+                    return;
+                }
+
+                const pLabel = periodLabel(data.period, data.year);
+                let deltaText = '';
+                if (summary.previous_minutes > 0) {
+                    const pct = Math.round(((summary.total_minutes - summary.previous_minutes) / summary.previous_minutes) * 100);
+                    const sign = pct > 0 ? '+' : '';
+                    deltaText = t('stats.vs_previous', { delta: `${sign}${pct}%` });
+                }
+
+                const replayBanner = `<div class="stats-replay-cta">
+                    <div>
+                        <h3>${escapeHtml(t('stats.replay_cta_title'))}</h3>
+                        <p>${escapeHtml(t('stats.replay_cta_sub', { period: pLabel }))}</p>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openWrappedFromStats()">${escapeHtml(t('stats.replay_cta_title'))}</button>
+                </div>`;
+
+                const kpis = `<div class="stats-kpi-grid">
+                    <div class="stats-kpi">
+                        <span class="stats-kpi-label">${escapeHtml(t('stats.time_listened'))}</span>
+                        <strong class="stats-kpi-val">${escapeHtml(formatDurationMinutes(summary.total_minutes))}</strong>
+                        <span class="stats-kpi-sub">${escapeHtml(deltaText || pLabel)}</span>
+                    </div>
+                    <div class="stats-kpi">
+                        <span class="stats-kpi-label">${escapeHtml(t('stats.total_plays'))}</span>
+                        <strong class="stats-kpi-val">${escapeHtml(formatCount(summary.total_plays))}</strong>
+                        <span class="stats-kpi-sub">${escapeHtml(t('stats.unique_tracks', { count: formatCount(summary.unique_tracks || 0) }))}</span>
+                    </div>
+                    <div class="stats-kpi">
+                        <span class="stats-kpi-label">${escapeHtml(t('stats.unique_artists'))}</span>
+                        <strong class="stats-kpi-val">${escapeHtml(formatCount(summary.unique_artists || 0))}</strong>
+                        <span class="stats-kpi-sub">${escapeHtml(t('stats.active_days', { count: formatCount(summary.active_days || 0) }))}</span>
+                    </div>
+                    <div class="stats-kpi">
+                        <span class="stats-kpi-label">${escapeHtml(t('stats.streak'))}</span>
+                        <strong class="stats-kpi-val">${escapeHtml(t('stats.streak_days', { count: formatCount(summary.longest_streak_days || 0) }))}</strong>
+                        <span class="stats-kpi-sub">${escapeHtml(t('stats.completion_rate'))}: ${Math.round(summary.completion_rate || 0)}%</span>
+                    </div>
+                </div>`;
+
+                // Timeline chart
+                const timeline = data.timeline || [];
+                const maxMin = Math.max(1, ...timeline.map(b => Number(b.minutes) || 0));
+                const timelineHtml = timeline.length ? `<section class="stats-card">
+                    <div class="stats-card-head"><h3>${escapeHtml(t('stats.timeline_title'))}</h3></div>
+                    <div class="stats-chart">${timeline.map((b, idx) => {
+                        const pct = Math.max(b.minutes > 0 ? 4 : 0, Math.round((b.minutes / maxMin) * 100));
+                        const lbl = timelineLabel(b, idx, timeline.length);
+                        const tip = `${b.key}: ${formatDurationMinutes(b.minutes)} (${t('stats.plays_short', { count: b.plays })})`;
+                        return `<div class="stats-bar-col" title="${escapeHtml(tip)}">
+                            <div class="stats-bar-track"><div class="stats-bar-fill" style="height:${pct}%"></div></div>
+                            <span class="stats-bar-label">${escapeHtml(lbl)}</span>
+                        </div>`;
+                    }).join('')}</div>
+                </section>` : '';
+
+                // Top tracks
+                const topTracks = (data.top_tracks || []).slice(0, 10);
+                const tracksHtml = topTracks.length ? `<section class="stats-card">
+                    <div class="stats-card-head">
+                        <h3>${escapeHtml(t('stats.top_tracks'))}</h3>
+                        <div class="stats-card-actions">
+                            <button type="button" class="btn-secondary" onclick="playStatsTopTracks()">${escapeHtml(t('stats.play_top'))}</button>
+                            <button type="button" class="btn-secondary" onclick="saveStatsTopPlaylist(this)">${escapeHtml(t('stats.save_playlist'))}</button>
+                        </div>
+                    </div>
+                    <div class="stats-rank-list">${topTracks.map((tr, i) => {
+                        const cover = tr.cover_url || (tr.id ? `/api/jellyfin/image/${encodeURIComponent(tr.id)}` : '');
+                        const action = tr.id
+                            ? `playHistoryTrack('${escapeJs(tr.id)}', '${escapeJs(tr.title || '')}', '${escapeJs(tr.artist || '')}', '${escapeJs(tr.album || '')}')`
+                            : `findInLibrary('${escapeJs(tr.title || '')}')`;
+                        return `<button type="button" class="stats-rank-row" onclick="${action}">
+                            <span class="stats-rank-num">${i + 1}</span>
+                            <img class="stats-rank-art" src="${escapeHtml(cover)}" alt="" loading="lazy" onerror="artFallback(this)">
+                            <span class="stats-rank-copy">
+                                <span class="stats-rank-title">${escapeHtml(tr.title || '')}</span>
+                                <span class="stats-rank-sub">${escapeHtml([tr.artist, tr.album].filter(Boolean).join(' · '))}</span>
+                            </span>
+                            <span class="stats-rank-meta">
+                                <span class="stats-rank-plays">${escapeHtml(t('stats.plays_short', { count: formatCount(tr.plays) }))}</span>
+                                <span class="stats-rank-mins">${escapeHtml(formatDurationMinutes(tr.minutes))}</span>
+                            </span>
+                        </button>`;
+                    }).join('')}</div>
+                </section>` : '';
+
+                // Top artists
+                const topArtists = (data.top_artists || []).slice(0, 8);
+                const artistsHtml = topArtists.length ? `<section class="stats-card">
+                    <div class="stats-card-head"><h3>${escapeHtml(t('stats.top_artists'))}</h3></div>
+                    <div class="stats-rank-list">${topArtists.map((ar, i) => `
+                        <button type="button" class="stats-rank-row" onclick="closeStatsModal(); navigateToArtist('${escapeJs(ar.artist || '')}', '')">
+                            <span class="stats-rank-num">${i + 1}</span>
+                            <img class="stats-rank-art is-round" src="${escapeHtml(ar.cover_url || '')}" alt="" loading="lazy" onerror="artFallback(this)">
+                            <span class="stats-rank-copy">
+                                <span class="stats-rank-title">${escapeHtml(ar.artist || '')}</span>
+                                <span class="stats-rank-sub">${escapeHtml(t('stats.share_pct', { pct: Math.round(ar.share_pct || 0) }))}</span>
+                                <span class="stats-share-bar"><span style="width:${Math.min(100, Math.max(4, Math.round(ar.share_pct || 0)))}%"></span></span>
+                            </span>
+                            <span class="stats-rank-meta">
+                                <span class="stats-rank-plays">${escapeHtml(t('stats.plays_short', { count: formatCount(ar.plays) }))}</span>
+                                <span class="stats-rank-mins">${escapeHtml(formatDurationMinutes(ar.minutes))}</span>
+                            </span>
+                        </button>`).join('')}</div>
+                </section>` : '';
+
+                // Top albums
+                const topAlbums = (data.top_albums || []).slice(0, 8);
+                const albumsHtml = topAlbums.length ? `<section class="stats-card">
+                    <div class="stats-card-head"><h3>${escapeHtml(t('stats.top_albums'))}</h3></div>
+                    <div class="stats-albums-grid">${topAlbums.map(al => `
+                        <button type="button" class="stats-album-card" onclick="closeStatsModal(); navigateToAlbum('${escapeJs(al.album || '')}', '')">
+                            <img src="${escapeHtml(al.cover_url || '')}" alt="" loading="lazy" onerror="artFallback(this)">
+                            <span class="stats-album-name">${escapeHtml(al.album || '')}</span>
+                            <span class="stats-album-sub">${escapeHtml(al.artist || '')}</span>
+                            <span class="stats-album-sub">${escapeHtml(t('stats.plays_short', { count: formatCount(al.plays) }))}</span>
+                        </button>`).join('')}</div>
+                </section>` : '';
+
+                // Habits
+                const habits = data.habits || {};
+                const tod = habits.time_of_day || {};
+                const todKeys = ['morning', 'afternoon', 'evening', 'night'];
+                const weekdays = habits.weekdays || [];
+                const maxWd = Math.max(1, ...weekdays.map(w => Number(w.minutes) || 0));
+                const binge = habits.binge_track;
+                const habitsHtml = `<section class="stats-card">
+                    <div class="stats-card-head"><h3>${escapeHtml(t('stats.habits_title'))}</h3></div>
+                    <div class="stats-habits-grid">
+                        <div>
+                            <p class="stats-kpi-label" style="margin:0 0 8px;">${escapeHtml(t('stats.time_of_day'))}</p>
+                            <div class="stats-tod-bar">${todKeys.map(k => {
+                                const pct = Math.round(tod[k]?.pct || 0);
+                                return pct > 0 ? `<div class="stats-tod-seg is-${k}" style="width:${pct}%"></div>` : '';
+                            }).join('')}</div>
+                            <div class="stats-tod-legend">${todKeys.map((k, idx) => {
+                                const alpha = [0.95, 0.7, 0.46, 0.26][idx];
+                                return `<span><label><i class="stats-tod-dot" style="background:rgba(var(--accent-rgb), ${alpha})"></i>${escapeHtml(t('stats.' + k))}</label><strong>${Math.round(tod[k]?.pct || 0)}%</strong></span>`;
+                            }).join('')}</div>
+                        </div>
+                        <div>
+                            <p class="stats-kpi-label" style="margin:0 0 8px;">${escapeHtml(t('stats.by_weekday'))}</p>
+                            <div class="stats-chart" style="height:86px;padding-top:4px;">${weekdays.map(w => {
+                                const pct = Math.max(w.minutes > 0 ? 6 : 0, Math.round((w.minutes / maxWd) * 100));
+                                return `<div class="stats-bar-col" title="${escapeHtml(weekdayLong(w.day))}: ${escapeHtml(formatDurationMinutes(w.minutes))}">
+                                    <div class="stats-bar-track"><div class="stats-bar-fill" style="height:${pct}%"></div></div>
+                                    <span class="stats-bar-label">${escapeHtml(weekdayShort(w.day))}</span>
+                                </div>`;
+                            }).join('')}</div>
+                        </div>
+                    </div>
+                    ${binge ? `<div class="stats-habit-pills">
+                        <div class="stats-habit-pill">
+                            <small>${escapeHtml(t('stats.binge_label'))}</small>
+                            <strong>${escapeHtml(binge.title || '')} — ${escapeHtml(binge.artist || '')}</strong>
+                            <span class="stats-kpi-sub">${escapeHtml(t('stats.binge_detail', { count: formatCount(binge.plays), date: shortDateLabel(binge.date) }))}</span>
+                        </div>
+                    </div>` : ''}
+                </section>`;
+
+                body.innerHTML = periodTabsHtml + replayBanner + kpis + timelineHtml + tracksHtml + artistsHtml + albumsHtml + habitsHtml;
+            }
+
+            window.openStatsModal = function(period, year) {
+                if (!currentAppUser || currentAppUser.is_guest) return;
+                if (period) statsState.period = period;
+                if (year) statsState.year = year;
+                const modal = document.getElementById('statsModal');
+                if (!modal) return;
+                modal.style.display = 'flex';
+                modal.classList.add('open');
+                document.body.classList.add('csv-modal-open');
+                modal.querySelector('.stats-modal-close')?.focus();
+                loadStatsModalData();
+            };
+
+            window.closeStatsModal = function() {
+                const modal = document.getElementById('statsModal');
+                if (!modal) return;
+                modal.classList.remove('open');
+                modal.style.display = 'none';
+                if (!wrappedState.open) document.body.classList.remove('csv-modal-open');
+            };
+
+            window.setStatsPeriod = function(period) {
+                if (statsState.period === period) return;
+                statsState.period = period;
+                loadStatsModalData();
+            };
+
+            window.setStatsYear = function(year) {
+                if (Number(statsState.year) === Number(year)) return;
+                statsState.year = Number(year);
+                loadStatsModalData();
+            };
+
+            window.playStatsTopTracks = function() {
+                playStatTracks(statsState.data?.top_tracks || []);
+            };
+
+            window.saveStatsTopPlaylist = function(btn) {
+                saveTopPlaylistFromStats(statsState.data, btn);
+            };
+
+            // Wrapped Story Presentation
+            function buildWrappedSlides(data) {
+                const slides = ['intro'];
+                if (data.top_tracks?.length) slides.push('topTrack');
+                if ((data.top_tracks || []).length >= 3) slides.push('top5Tracks');
+                if (data.top_artists?.length) slides.push('topArtist');
+                if (data.top_albums?.length) slides.push('topAlbum');
+                if (data.habits?.dominant_period) slides.push('habits');
+                slides.push('summary');
+                return slides;
+            }
+
+            function updateWrappedAudioIcon() {
+                const btn = document.getElementById('wrappedAudioBtn');
+                if (!btn) return;
+                const playing = !globalAudio.paused && Boolean(globalAudio.src);
+                wrappedState.audioPlaying = playing;
+                btn.setAttribute('aria-label', t(playing ? 'wrapped.audio_mute' : 'wrapped.audio_play'));
+                btn.title = t(playing ? 'wrapped.audio_mute' : 'wrapped.audio_play');
+                btn.innerHTML = playing
+                    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>'
+                    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+            }
+
+            function renderWrappedProgress() {
+                const wrap = document.getElementById('wrappedProgress');
+                if (!wrap) return;
+                wrap.innerHTML = wrappedState.slides.map((_, idx) =>
+                    `<div class="wrapped-progress-seg${idx < wrappedState.index ? ' is-done' : ''}" data-seg="${idx}"><div class="wrapped-progress-fill"></div></div>`).join('');
+            }
+
+            function tickWrappedTimer(now) {
+                if (!wrappedState.open) return;
+                const isLast = wrappedState.index >= wrappedState.slides.length - 1;
+                if (!wrappedState.paused && !isLast) {
+                    const total = wrappedState.elapsed + (now - wrappedState.startedAt);
+                    const pct = Math.min(100, (total / SLIDE_MS) * 100);
+                    const fill = document.querySelector(`#wrappedProgress .wrapped-progress-seg[data-seg="${wrappedState.index}"] .wrapped-progress-fill`);
+                    if (fill) fill.style.width = pct + '%';
+                    if (total >= SLIDE_MS) {
+                        stepWrappedSlide(1);
+                        return;
+                    }
+                }
+                wrappedState.rafId = requestAnimationFrame(tickWrappedTimer);
+            }
+
+            function startWrappedTimer() {
+                cancelAnimationFrame(wrappedState.rafId);
+                wrappedState.elapsed = 0;
+                wrappedState.startedAt = performance.now();
+                const isLast = wrappedState.index >= wrappedState.slides.length - 1;
+                if (isLast) {
+                    const fill = document.querySelector(`#wrappedProgress .wrapped-progress-seg[data-seg="${wrappedState.index}"] .wrapped-progress-fill`);
+                    if (fill) fill.style.width = '100%';
+                    return;
+                }
+                wrappedState.rafId = requestAnimationFrame(tickWrappedTimer);
+            }
+
+            function renderWrappedSlide() {
+                const body = document.getElementById('wrappedSlideBody');
+                const badge = document.getElementById('wrappedBadgeTitle');
+                const data = wrappedState.data;
+                if (!body || !data) return;
+                const kind = wrappedState.slides[wrappedState.index];
+                const pLabel = periodLabel(data.period, data.year);
+                if (badge) badge.textContent = `${t('wrapped.badge')} · ${pLabel.toUpperCase()}`;
+
+                renderWrappedProgress();
+                const summary = data.summary || {};
+                let html = '';
+
+                if (kind === 'intro') {
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.intro_eyebrow'))}</span>
+                        <h2 class="wrapped-headline">${escapeHtml(t('wrapped.intro_headline', { time: formatDurationMinutes(summary.total_minutes) }))}</h2>
+                        <p class="wrapped-sub">${escapeHtml(t('wrapped.intro_sub', {
+                            plays: formatCount(summary.total_plays || 0),
+                            artists: formatCount(summary.unique_artists || 0),
+                            tracks: formatCount(summary.unique_tracks || 0),
+                        }))}</p>`;
+                } else if (kind === 'topTrack') {
+                    const top = data.top_tracks[0];
+                    const cover = top.cover_url || (top.id ? `/api/jellyfin/image/${encodeURIComponent(top.id)}` : '');
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.top_track_eyebrow'))}</span>
+                        <img class="wrapped-art" src="${escapeHtml(cover)}" alt="" onerror="artFallback(this)">
+                        <h2 class="wrapped-headline">${escapeHtml(top.title || '')}</h2>
+                        <p class="wrapped-sub">${escapeHtml(top.artist || '')}</p>
+                        <span class="wrapped-stat-chip">${escapeHtml(t('wrapped.top_track_stat', { plays: formatCount(top.plays), time: formatDurationMinutes(top.minutes) }))}</span>
+                        ${top.peak_day && top.peak_day_plays > 1 ? `<p class="wrapped-sub" style="margin-top:10px;font-size:.85rem;">${escapeHtml(t('wrapped.top_track_peak', { count: formatCount(top.peak_day_plays), date: shortDateLabel(top.peak_day) }))}</p>` : ''}`;
+                } else if (kind === 'top5Tracks') {
+                    const list = data.top_tracks.slice(0, 5);
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.top_5_eyebrow'))}</span>
+                        <h2 class="wrapped-headline">${escapeHtml(t('wrapped.top_5_title'))}</h2>
+                        <div class="wrapped-top5">${list.map((tr, idx) => {
+                            const cover = tr.cover_url || (tr.id ? `/api/jellyfin/image/${encodeURIComponent(tr.id)}` : '');
+                            return `<div class="wrapped-top5-row">
+                                <span class="wrapped-top5-num">${idx + 1}</span>
+                                <img src="${escapeHtml(cover)}" alt="" onerror="artFallback(this)">
+                                <div class="wrapped-top5-info"><strong>${escapeHtml(tr.title || '')}</strong><span>${escapeHtml(tr.artist || '')} · ${escapeHtml(t('stats.plays_short', { count: formatCount(tr.plays) }))}</span></div>
+                            </div>`;
+                        }).join('')}</div>`;
+                } else if (kind === 'topArtist') {
+                    const top = data.top_artists[0];
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.top_artist_eyebrow'))}</span>
+                        <img class="wrapped-art is-round" src="${escapeHtml(top.cover_url || '')}" alt="" onerror="artFallback(this)">
+                        <h2 class="wrapped-headline">${escapeHtml(top.artist || '')}</h2>
+                        <span class="wrapped-stat-chip">${escapeHtml(t('wrapped.top_artist_stat', { plays: formatCount(top.plays), time: formatDurationMinutes(top.minutes) }))}</span>
+                        <p class="wrapped-sub" style="margin-top:12px;">${escapeHtml(t('wrapped.top_artist_share', { pct: Math.round(top.share_pct || 0) }))}</p>`;
+                } else if (kind === 'topAlbum') {
+                    const top = data.top_albums[0];
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.top_album_eyebrow'))}</span>
+                        <img class="wrapped-art" src="${escapeHtml(top.cover_url || '')}" alt="" onerror="artFallback(this)">
+                        <h2 class="wrapped-headline">${escapeHtml(top.album || '')}</h2>
+                        <p class="wrapped-sub">${escapeHtml(top.artist || '')}</p>
+                        <span class="wrapped-stat-chip">${escapeHtml(t('wrapped.top_album_stat', { plays: formatCount(top.plays), time: formatDurationMinutes(top.minutes) }))}</span>`;
+                } else if (kind === 'habits') {
+                    const h = data.habits || {};
+                    const dom = h.dominant_period || 'evening';
+                    const pct = Math.round(h.time_of_day?.[dom]?.pct || 0);
+                    const periodWord = t('stats.' + dom).toLowerCase();
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.habits_eyebrow'))}</span>
+                        <h2 class="wrapped-headline">${escapeHtml(t('wrapped.habits_' + dom))}</h2>
+                        <p class="wrapped-sub">${escapeHtml(t('wrapped.habits_sub', { pct, period: periodWord }))}</p>
+                        <div class="wrapped-summary-card">
+                            ${typeof h.top_weekday === 'number' ? `<div class="wrapped-summary-row"><span>${escapeHtml(t('stats.by_weekday'))}</span><strong>${escapeHtml(weekdayLong(h.top_weekday))}</strong></div>` : ''}
+                            ${summary.longest_streak_days > 0 ? `<div class="wrapped-summary-row"><span>${escapeHtml(t('stats.streak'))}</span><strong>${escapeHtml(t('stats.streak_days', { count: formatCount(summary.longest_streak_days) }))}</strong></div>` : ''}
+                            <div class="wrapped-summary-row"><span>${escapeHtml(t('stats.completion_rate'))}</span><strong>${Math.round(summary.completion_rate || 0)}%</strong></div>
+                        </div>`;
+                } else {
+                    const topSong = data.top_tracks?.[0];
+                    const topArtist = data.top_artists?.[0];
+                    const saveLabel = data.period === 'year' && data.year
+                        ? t('wrapped.summary_save_playlist', { year: data.year })
+                        : t('wrapped.summary_save_period_playlist');
+                    html = `<span class="wrapped-eyebrow">${escapeHtml(t('wrapped.summary_eyebrow'))}</span>
+                        <h2 class="wrapped-headline">${escapeHtml(t('wrapped.summary_title', { period: pLabel }))}</h2>
+                        <div class="wrapped-summary-card">
+                            <div class="wrapped-summary-row"><span>${escapeHtml(t('wrapped.summary_total'))}</span><strong>${escapeHtml(formatDurationMinutes(summary.total_minutes))}</strong></div>
+                            ${topSong ? `<div class="wrapped-summary-row"><span>${escapeHtml(t('wrapped.summary_top_song'))}</span><strong>${escapeHtml(topSong.title)}</strong></div>` : ''}
+                            ${topArtist ? `<div class="wrapped-summary-row"><span>${escapeHtml(t('wrapped.summary_top_artist'))}</span><strong>${escapeHtml(topArtist.artist)}</strong></div>` : ''}
+                        </div>
+                        <div class="wrapped-actions">
+                            <button type="button" class="btn-primary" onclick="playWrappedTop()">${escapeHtml(t('wrapped.summary_play_top'))}</button>
+                            <button type="button" class="btn-secondary" onclick="saveWrappedPlaylist(this)">${escapeHtml(saveLabel)}</button>
+                            <button type="button" class="btn-secondary" onclick="restartWrapped()">${escapeHtml(t('wrapped.summary_replay'))}</button>
+                        </div>`;
+                }
+
+                // Trigger slide entrance animation cleanly by replacing innerHTML and restarting animation.
+                document.getElementById('wrappedStage')?.classList.toggle('is-summary', kind === 'summary');
+                body.style.animation = 'none';
+                body.innerHTML = html;
+                void body.offsetWidth;
+                body.style.animation = '';
+                startWrappedTimer();
+            }
+
+            function launchWrappedWithData(data) {
+                if (!data?.summary?.total_plays) return;
+                wrappedState.data = data;
+                wrappedState.slides = buildWrappedSlides(data);
+                wrappedState.index = 0;
+                wrappedState.paused = false;
+                wrappedState.open = true;
+                wrappedState.startedAudio = false;
+                wrappedState.keepPlayingOnClose = false;
+
+                const modal = document.getElementById('wrappedModal');
+                if (!modal) return;
+                modal.classList.add('open');
+                document.body.classList.add('csv-modal-open');
+
+                // Start #1 song in background when local audio is available and not driving a remote device.
+                const top = (data.top_tracks || []).find(tr => tr && tr.id);
+                if (top && !remotePlayback.controlling()) {
+                    const wasPlaying = !globalAudio.paused && Boolean(globalAudio.src);
+                    if (!wasPlaying) {
+                        playHistoryTrack(top.id, top.title || '', top.artist || '', top.album || '');
+                        wrappedState.startedAudio = true;
+                    }
+                }
+                updateWrappedAudioIcon();
+                renderWrappedSlide();
+            }
+
+            window.openWrappedFromStats = function() {
+                if (statsState.data?.summary?.total_plays) launchWrappedWithData(statsState.data);
+            };
+
+            window.openWrappedForPeriod = async function(period, year) {
+                if (!currentAppUser || currentAppUser.is_guest) return;
+                try {
+                    const data = await fetchStatsData(period, year);
+                    if (data?.summary?.total_plays) launchWrappedWithData(data);
+                    else openStatsModal(period, year);
+                } catch (err) {
+                    openStatsModal(period, year);
+                }
+            };
+
+            window.closeWrappedModal = function() {
+                if (!wrappedState.open) return;
+                wrappedState.open = false;
+                cancelAnimationFrame(wrappedState.rafId);
+                const modal = document.getElementById('wrappedModal');
+                modal?.classList.remove('open');
+                if (wrappedState.startedAudio && !wrappedState.keepPlayingOnClose && !globalAudio.paused) {
+                    globalAudio.pause();
+                }
+                const statsOpen = document.getElementById('statsModal')?.classList.contains('open');
+                if (!statsOpen) document.body.classList.remove('csv-modal-open');
+            };
+
+            let holdTimer = 0;
+            let didHold = false;
+
+            window.stepWrappedSlide = function(delta) {
+                if (!wrappedState.open) return;
+                if (didHold) { didHold = false; return; }
+                const next = wrappedState.index + delta;
+                if (next < 0) { wrappedState.index = 0; renderWrappedSlide(); return; }
+                if (next >= wrappedState.slides.length) { return; }
+                wrappedState.index = next;
+                renderWrappedSlide();
+            };
+
+            window.restartWrapped = function() {
+                if (!wrappedState.open) return;
+                wrappedState.index = 0;
+                renderWrappedSlide();
+            };
+
+            window.toggleWrappedAudio = function() {
+                if (!globalAudio.paused && globalAudio.src) {
+                    globalAudio.pause();
+                } else if (globalAudio.src) {
+                    globalAudio.play().catch(() => {});
+                } else {
+                    const top = (wrappedState.data?.top_tracks || []).find(tr => tr && tr.id);
+                    if (top) {
+                        playHistoryTrack(top.id, top.title || '', top.artist || '', top.album || '');
+                        wrappedState.startedAudio = true;
+                    }
+                }
+                updateWrappedAudioIcon();
+            };
+
+            window.playWrappedTop = function() {
+                wrappedState.keepPlayingOnClose = true;
+                playStatTracks((wrappedState.data?.top_tracks || []).slice(0, 20));
+                closeWrappedModal();
+            };
+
+            window.saveWrappedPlaylist = function(btn) {
+                saveTopPlaylistFromStats(wrappedState.data, btn);
+            };
+
+            // Pause auto-advance while holding pointer down on the story stage.
+            const stage = document.getElementById('wrappedStage');
+            const holdPause = () => {
+                if (!wrappedState.open || wrappedState.paused) return;
+                wrappedState.paused = true;
+                wrappedState.elapsed += performance.now() - wrappedState.startedAt;
+            };
+            const holdResume = () => {
+                clearTimeout(holdTimer);
+                if (!wrappedState.open || !wrappedState.paused) return;
+                wrappedState.paused = false;
+                wrappedState.startedAt = performance.now();
+            };
+            stage?.addEventListener('pointerdown', e => {
+                if (e.target.closest('.wrapped-top, .wrapped-actions')) return;
+                didHold = false;
+                clearTimeout(holdTimer);
+                holdTimer = setTimeout(() => { didHold = true; holdPause(); }, 180);
+            });
+            window.addEventListener('pointerup', holdResume);
+            window.addEventListener('pointercancel', holdResume);
+
+            ['play', 'pause'].forEach(ev => globalAudio.addEventListener(ev, () => {
+                if (wrappedState.open) updateWrappedAudioIcon();
+            }));
+
+            document.addEventListener('keydown', event => {
+                if (wrappedState.open) {
+                    if (event.key === 'Escape') { event.stopPropagation(); closeWrappedModal(); }
+                    else if (event.key === 'ArrowRight') { event.preventDefault(); stepWrappedSlide(1); }
+                    else if (event.key === 'ArrowLeft') { event.preventDefault(); stepWrappedSlide(-1); }
+                    else if (event.key === ' ') { event.preventDefault(); if (wrappedState.paused) holdResume(); else holdPause(); }
+                    return;
+                }
+                if (event.key === 'Escape' && document.getElementById('statsModal')?.classList.contains('open')) {
+                    event.stopPropagation();
+                    closeStatsModal();
+                }
+            });
         })();
 
         // The app shell and data loading start only after the server verifies a session.
