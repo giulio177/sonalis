@@ -135,6 +135,7 @@ class Room:
     def state_message(self, device: Device) -> dict:
         state = dict(self.state) if self.state else None
         if state is not None:
+            state["changed_at"] = self.state["updated"]
             state["position"] = self.position_now()
             state["updated"] = time.time()
             state["active"] = self.active
