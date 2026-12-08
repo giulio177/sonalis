@@ -526,6 +526,7 @@
     "alias_error_invalid_aliases": "Inserisci entrambi i nomi (massimo 200 caratteri ciascuno).",
     "alias_error_config_not_saved": "Non è stato possibile salvare gli alias.",
     "guide_link": "Guida alle impostazioni: cosa fa ogni impostazione e perché esiste",
+    "buy_me_a_coffee": "Buy Me a Coffee",
     "cbr_title": "MP3 a bitrate costante",
     "cbr_description": "Converte in background i file MP3 a bitrate variabile della libreria in 320 kbps a bitrate costante, così le app saltano nei brani in streaming con precisione. I file precedenti restano per 30 giorni.",
     "cbr_status_running": "Conversione in corso: {converted} fatti, {pending} mancanti, {failed} non riusciti.",
