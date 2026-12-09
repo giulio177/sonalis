@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+tone_instructions: "Be concise, direct, and technical. Focus on bugs, security, authorization boundaries, and regressions. Do not use emojis."
+early_access: false
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: true
+  poem: false
+  in_progress_fortune: false
+  enable_prompt_for_ai_agents: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!docs/screenshots/**"
+  path_instructions:
+    - path: "backend/app/**/*.py"
+      instructions: >-
+        Focus on FastAPI async/await I/O safety, server-side session and Jellyfin
+        admin/owner authorization boundaries (never trust client-supplied user or
+        owner IDs, never expose Jellyfin credentials), path traversal and file
+        locking safety for library/lyrics/audio operations, and atomic config writes.
+    - path: "backend/app/static/index.html"
+      instructions: >-
+        Check XSS safety, Web Audio and WebSocket shared-playback state handling,
+        and ensure user-facing strings use localization keys defined in
+        backend/app/static/locales/en.json.
+    - path: "backend/app/static/locales/*.json"
+      instructions: >-
+        Verify valid JSON, consistent placeholder syntax, and key parity with en.json.
+    - path: "backend/Dockerfile"
+      instructions: >-
+        Preserve non-root execution (UID/GID 10001), read-only root filesystem
+        compatibility, and ensure no secrets or local state enter the image.
+    - path: "docker-compose.yml"
+      instructions: >-
+        Verify container mount assumptions, read-only root compatibility, and
+        that no host-specific secrets or credentials are committed.
+  tools:
+    ruff:
+      enabled: true
+    hadolint:
+      enabled: true
+    actionlint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    yamllint:
+      enabled: true
+    github-checks:
+      enabled: true
+
+chat:
+  auto_reply: true
+  art: false
+
+knowledge_base:
+  learnings:
+    scope: "local"
