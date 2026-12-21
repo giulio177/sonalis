@@ -137,10 +137,10 @@ class DownloadManager:
         # Lidarr-style layout: Album Artist/Album (Year)/Album Artist - Album - NN - Title.mp3
         release = await resolve_release(track)
         source_id = youtube_video_id(track)
-        if source_id and release.cover_url == track.cover_url:
+        if source_id and (release.cover_url or "").startswith("https://i.ytimg.com/"):
             # No catalog match: the video thumbnail is not catalog art; look for a cover, else embed the thumbnail.
             release.cover_url = None
-        if not release.cover_url:
+        if not release.cover_url and not source_id:
             release.cover_url = await find_cover_url(track)
         if release.cover_url and not track.cover_url:
             track.cover_url = release.cover_url
@@ -317,9 +317,16 @@ class DownloadManager:
             job.status = "downloading"
             UserDataService.update_download_status(job.job_id, job.status)
             job.progress = 10
+            original = os.stat(old_path)
             job.message = "Choosing the version with the right length..."
-            source = await file_replace_service.pick_source(artist, title, int(candidate.get("duration") or 0)) \
-                or f"ytsearch1:{artist} - {title} audio"
+            if "video_id" in candidate:
+                video_id = candidate["video_id"]
+                if not file_replace_service.VIDEO_ID.fullmatch(video_id):
+                    raise ValueError("Invalid replacement video")
+                source = f"https://www.youtube.com/watch?v={video_id}"
+            else:
+                source = (await file_replace_service.pick_source(artist, title, int(candidate.get("duration") or 0))
+                          or f"ytsearch1:{artist} - {title} audio")
             job.progress = 25
             job.message = "Downloading the chosen song..."
             os.makedirs(tmp_dir, exist_ok=True)
@@ -343,6 +350,8 @@ class DownloadManager:
             if not produced:
                 raise Exception("yt-dlp produced no audio file")
             new_audio = produced[0]
+            if file_replace_service.audio_length(new_audio) <= 0:
+                raise RuntimeError("The replacement audio cannot be read")
 
             job.status = "tagging"
             UserDataService.update_download_status(job.job_id, job.status)
@@ -365,6 +374,11 @@ class DownloadManager:
             new_length = file_replace_service.audio_length(new_audio)
             # A new extension means a new Jellyfin item: remember the playlists holding the old one first.
             playlists = await JellyfinService.playlists_containing(item_id) if target != old_path and item_id else []
+            current = os.stat(old_path)
+            if not os.path.samestat(original, current) or original.st_mtime_ns != current.st_mtime_ns:
+                raise RuntimeError("The library file changed during download. Try again.")
+            if target != old_path and os.path.lexists(target):
+                raise RuntimeError("Another MP3 already exists at the replacement path")
             file_replace_service.backup_and_log(old_path, item_id, source, job.owner_name or "")
             file_replace_service.install_file(new_audio, target, mode_from=old_path)
             if target != old_path:
@@ -420,6 +434,7 @@ class DownloadManager:
                 audio = MP3(mp3_path, ID3=ID3)
             except ID3NoHeaderError:
                 audio = MP3(mp3_path)
+            if audio.tags is None:
                 audio.add_tags()
 
             audio.tags.add(TIT2(encoding=3, text=track.title))
@@ -471,7 +486,7 @@ class DownloadManager:
 
             audio.save()
         except Exception as e:
-            print(f"[Tagging] Errore salvataggio ID3: {e}")
+            raise RuntimeError("Could not save ID3 metadata") from e
 
     @staticmethod
     def _tag_other(path: str, track: ReleaseInfo):

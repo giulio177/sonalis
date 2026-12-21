@@ -28,7 +28,7 @@ from app.services.jellyfin_connection import JellyfinConnection
 from app.services import library_import, recommendation_service
 from app.services.library_import import LibraryImporter
 from app.services.library_health import LibraryHealth
-from app.services.library_layout import normalize_key, title_key
+from app.services.library_layout import normalize_key, title_key, resolve_release
 from app.services.play_sync_service import PlaySync
 from app.services.remote_playback import RemotePlayback
 from app.services import catalog_service, file_replace_service
@@ -646,6 +646,20 @@ async def replace_file(payload: dict, request: Request):
         duration = 0
     if not re.fullmatch(r"[0-9a-f]{32}", item_id) or not title or not artist:
         raise HTTPException(status_code=400, detail="invalid_request")
+    return await _queue_replacement(principal, item_id, {"title": title, "artist": artist, "duration": duration})
+
+
+@app.post("/api/library/replace/youtube")
+async def replace_from_youtube(payload: dict, request: Request):
+    """Separate route so an older server cannot silently substitute a search result."""
+    principal = require_admin(request)
+    video_id = file_replace_service.video_id_from_url(str(payload.get("url") or ""))
+    if not video_id:
+        raise HTTPException(status_code=400, detail="not_youtube_link")
+    return await _queue_replacement(principal, str(payload.get("item_id") or ""), {"video_id": video_id})
+
+
+async def _queue_replacement(principal: dict, item_id: str, candidate: dict):
     item, path = await _library_file(principal, item_id)
     info = JellyfinService._format_track_item(item)
     # The job shows the library song (its tags stay); the candidate only decides which audio is downloaded.
@@ -653,7 +667,7 @@ async def replace_file(payload: dict, request: Request):
                       album=(info["album"] or "")[:200], duration=min(int(info["duration_sec"] or 0), 86400),
                       cover_url=f"/api/jellyfin/image/{item_id}", source="replace", in_jellyfin=True, jellyfin_id=item_id)
     job = await download_manager.create_job(track, owner=principal, replace={
-        "path": path, "item_id": item_id, "candidate": {"title": title, "artist": artist, "duration": duration}})
+        "path": path, "item_id": item_id, "candidate": candidate})
     return {"job_id": job.job_id, "path": os.path.relpath(path, os.path.realpath(settings.MUSIC_OUTPUT_DIR))}
 
 @app.get("/api/jellyfin/image/{item_id}")
@@ -1147,8 +1161,17 @@ async def resolve_youtube_link(request: Request, url: str = Query(..., max_lengt
         raise HTTPException(status_code=404, detail="video_unavailable")
     track = TrackItem(id=f"youtube:{video_id}", title=info["title"], artist=info["artist"], album=info["album"],
                       duration=info["duration"], cover_url=info["thumbnail"], source="youtube")
+    # Keep the video ID and actual duration even when the catalog supplies the tags.
+    try:
+        release = await asyncio.wait_for(resolve_release(track), timeout=10)
+        if release.matched:
+            track.title, track.artist = release.title[:300], release.artist[:200]
+            track.album = release.album[:200]
+            track.cover_url, track.isrc = release.cover_url or track.cover_url, release.isrc
+    except asyncio.TimeoutError:
+        pass
     if not principal.get("is_guest"):
-        track.jellyfin_id = await JellyfinService.find_track_id(info["title"], info["artist"], strict=True)
+        track.jellyfin_id = await JellyfinService.find_track_id(track.title, track.artist, strict=True)
         track.in_jellyfin = bool(track.jellyfin_id)
     return track
 
@@ -1210,6 +1233,14 @@ async def retry_download_job(job_id: str, request: Request):
     if previous.status not in {"failed", "interrupted"}:
         raise HTTPException(status_code=409, detail="This download cannot be queued again.")
 
+    replacement = None
+    if previous.replace_path or previous.track.source == "replace":
+        require_admin(request)
+        if not previous.replace_item_id or not previous.replace_candidate:
+            raise HTTPException(status_code=409, detail="Choose the replacement again in the audio editor.")
+        _, path = await _library_file(principal, previous.replace_item_id)
+        replacement = {"path": path, "item_id": previous.replace_item_id, "candidate": previous.replace_candidate}
+
     playlist_user_id = None
     playlist_name = previous.playlist_name
     if previous.playlist_id:
@@ -1218,6 +1249,7 @@ async def retry_download_job(job_id: str, request: Request):
 
     retried_job = await download_manager.create_job(
         track=previous.track,
+        replace=replacement,
         playlist_id=previous.playlist_id,
         playlist_name=playlist_name,
         owner=principal,

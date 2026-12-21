@@ -115,8 +115,9 @@ async def video_info(video_id: str) -> dict:
     if not title:
         title = _TITLE_NOISE.sub("", data.get("title") or "").strip()
         pieces = re.split(r"\s+[-\u2013\u2014]\s+", title, maxsplit=1)
-        if len(pieces) == 2 and not artist:
+        if len(pieces) == 2 and (not artist or pieces[0].strip().casefold() == artist.casefold()):
             artist, title = pieces[0].strip(), pieces[1].strip()
+        title = re.sub(r"\s*[-|:]?\s*\b(?:official (?:music )?(?:video|audio)|lyrics video)\s*$", "", title, flags=re.I).strip()
     return {
         "id": video_id,
         "title": title[:300] or video_id,

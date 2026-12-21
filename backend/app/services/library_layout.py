@@ -160,7 +160,7 @@ async def _deezer_track(client: httpx.AsyncClient, track_id: str, fallback: Trac
         track_number=_positive(data.get("track_position")),
         disc_number=_positive(data.get("disk_number")),
         isrc=data.get("isrc") or fallback.isrc,
-        cover_url=fallback.cover_url or album.get("cover_xl") or album.get("cover_big"),
+        cover_url=album.get("cover_xl") or album.get("cover_big") or fallback.cover_url,
         matched=True,
     )
 
@@ -181,7 +181,7 @@ async def _itunes_track(client: httpx.AsyncClient, track_id: str, fallback: Trac
         track_number=_positive(data.get("trackNumber")),
         disc_number=_positive(data.get("discNumber")),
         isrc=fallback.isrc,
-        cover_url=fallback.cover_url or (data.get("artworkUrl100") or "").replace("100x100bb", "1000x1000bb") or None,
+        cover_url=(data.get("artworkUrl100") or "").replace("100x100bb", "1000x1000bb") or fallback.cover_url,
         matched=True,
     )
 
@@ -189,6 +189,11 @@ async def _itunes_track(client: httpx.AsyncClient, track_id: str, fallback: Trac
 def _match_score(track: TrackItem, title: str, short_title: str, artist: str, album: str) -> int:
     """Rank a search hit; an exact title beats another version that only shares the short title."""
     title_key, artist_key, album_key = normalize_key(track.title), normalize_key(track.artist), normalize_key(track.album)
+    if track.id.startswith("youtube:"):
+        # A matching album and short title alone can select a remix or live version.
+        same_title = normalize_key(FEATURING.sub("", title or "")) == normalize_key(FEATURING.sub("", track.title))
+        if not same_title or not artist_key or normalize_key(artist) != artist_key:
+            return 0
     value = 0
     if normalize_key(title) == title_key:
         value += 5
@@ -217,7 +222,9 @@ def _duration_fits(track: TrackItem, seconds) -> bool:
         seconds = int(seconds or 0)
     except (TypeError, ValueError):
         return True
-    return not (track.duration and seconds) or abs(track.duration - seconds) <= MAX_DURATION_GAP
+    # Music videos often have a spoken intro or outro. Still require a title and artist match.
+    gap = 30 if track.id.startswith("youtube:") else MAX_DURATION_GAP
+    return not (track.duration and seconds) or abs(track.duration - seconds) <= gap
 
 
 async def _deezer_search(client: httpx.AsyncClient, track: TrackItem) -> Optional[ReleaseInfo]:
@@ -294,7 +301,12 @@ async def resolve_release(track: TrackItem) -> ReleaseInfo:
             elif source == "itunes" and provider_id.isdigit():
                 info = await _itunes_track(client, provider_id, track)
             if not info:
-                info = await _deezer_search(client, track) or await _itunes_search(client, track)
+                try:
+                    info = await _deezer_search(client, track)
+                except (httpx.HTTPError, ValueError):
+                    info = None
+                if not info:
+                    info = await _itunes_search(client, track)
             if info:
                 return info
     except (httpx.HTTPError, ValueError) as exc:
