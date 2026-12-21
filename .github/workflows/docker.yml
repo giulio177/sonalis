@@ -56,7 +56,7 @@ jobs:
 
       # vX.Y.Z tags publish X.Y.Z, X.Y and latest; main publishes edge and sha-<commit>.
       - id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
           tags: |
