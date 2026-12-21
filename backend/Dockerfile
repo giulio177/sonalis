@@ -7,6 +7,7 @@ LABEL org.opencontainers.image.source="https://github.com/giulio177/sonalis"
 ENV PYTHONDONTWRITEBYTECODE=1 \
     SONALIS_VERSION=${APP_VERSION} \
     PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
     HOST=0.0.0.0 \
     PORT=8000 \
     DEBUG=false \

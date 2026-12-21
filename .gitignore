@@ -15,6 +15,10 @@
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/*.yml
+!/.github/ISSUE_TEMPLATE/
+/.github/ISSUE_TEMPLATE/*
+!/.github/ISSUE_TEMPLATE/*.yml
+!/.github/dependabot.yml
 !/.github/FUNDING.yml
 !/backend/
 /backend/*
@@ -30,6 +34,9 @@
 !/backend/app/static/locales/
 /backend/app/static/locales/*
 !/backend/app/static/locales/*.json
+!/backend/tests/
+/backend/tests/*
+!/backend/tests/*.py
 
 # Never include local state, credentials, generated files, or media.
 **/__pycache__/

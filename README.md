@@ -1,93 +1,88 @@
-# Sonalis
+<p align="center">
+  <img src="docs/screenshots/icon.png" alt="Sonalis icon" width="84" />
+</p>
 
-[![Release](https://img.shields.io/github/v/release/giulio177/sonalis?sort=semver)](https://github.com/giulio177/sonalis/releases)
-[![Docker image](https://github.com/giulio177/sonalis/actions/workflows/docker.yml/badge.svg)](https://github.com/giulio177/sonalis/pkgs/container/sonalis)
-[![iOS app](https://img.shields.io/github/v/release/giulio177/sonalis-ios?sort=semver&label=iOS%20app)](https://github.com/giulio177/sonalis-ios)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/giulio17)
+<h1 align="center">Sonalis</h1>
 
-Request single songs for your Jellyfin library: search, preview, download with synced lyrics, and play them from the web or iPhone.
+<p align="center">
+  Self-hosted single-track downloader, library maintenance tool, and web player for Jellyfin.
+</p>
 
-[Why](#why) · [Features](#features) · [iOS app](#ios-app) · [Install](#install) · [Configuration](#configuration) · [Settings guide](docs/SETTINGS.md) · [Library layout](#library-layout) · [Security](#security)
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#ios-companion">iOS app</a> ·
+  <a href="#features">Features</a> ·
+  <a href="docs/SETTINGS.md">Settings guide</a> ·
+  <a href="#security">Security</a>
+</p>
 
-![Search results with a preview playing in the player](docs/screenshots/search.png)
+<p align="center">
+  <a href="https://github.com/giulio177/sonalis/releases"><img src="https://img.shields.io/github/v/release/giulio177/sonalis?sort=semver" alt="Release" /></a>
+  <a href="https://github.com/giulio177/sonalis/actions/workflows/docker.yml"><img src="https://img.shields.io/github/actions/workflows/docker.yml/badge.svg?branch=main" alt="Docker image" /></a>
+  <a href="https://github.com/giulio177/sonalis-ios"><img src="https://img.shields.io/github/v/release/giulio177/sonalis-ios?sort=semver&label=iOS%20app" alt="iOS app" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="https://buymeacoffee.com/giulio17"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" /></a>
+</p>
 
-## Why
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Sonalis web app and iOS companion" width="100%" />
+</p>
 
-Lidarr and similar tools manage whole albums and discographies. Sonalis covers what they leave out:
+Search and preview single tracks, download them in Lidarr-compatible layout with embedded cover art and synced `.lrc` lyrics, and play your Jellyfin library across web and iPhone.
 
-- **Single tracks.** Download one song without grabbing the whole album.
-- **Listen first.** Preview a track before you download it.
-- **Covers included.** Album art is embedded in every download; when no catalog cover exists, the video thumbnail is used.
-- **Lyrics included.** Synchronized lyrics are saved as `.lrc` next to each track, and missing ones can be fetched for songs already in your library.
-- **One app.** Request a song, play your Jellyfin library, and read the lyrics without switching apps.
-- **Works alongside Lidarr.** Files use Lidarr's naming and tags, so both can share one library.
+## Overview
 
-A companion [iOS app](#ios-app) is also available for iPhone (sideloaded via SideStore or AltStore; not on the App Store).
+Album-oriented managers like Lidarr work well for full discographies, but leave gaps when you only want one song, a quick preview, or clean lyrics. Sonalis runs alongside them against the same library folder:
+
+| Capability | How Sonalis handles it |
+| --- | --- |
+| Single-track requests | Search Deezer/iTunes metadata, preview audio first, and download one song without pulling a full album. |
+| Lidarr-compatible layout | Writes `Album Artist/Album (Year)/Album Artist - Album - NN - Title.mp3` with multi-value artist tags and embedded cover art. |
+| Synchronized lyrics | Fetches `.lrc` sidecars from LRCLIB on download or on demand for existing library tracks. |
+| Fast Jellyfin indexing | Refreshes only the affected album folder in Jellyfin instead of triggering a full library rescan. |
+| Integrated playback | Stream your Jellyfin library with synced lyrics, crossfade, queue management, and two-way listening history sync. |
+| Hardened container | Single multi-arch image (`linux/amd64`, `linux/arm64`), non-root, `read_only: true`, `cap_drop: ALL`, tested in CI before release. |
 
 ## Features
 
-### Find and download
+### Search, request, and download
 
-- **Search and preview** tracks before downloading; tracks already in your library are marked.
-- **Right version, first time**: downloads pick the upload whose length matches the release, skipping video intros and outros.
-- **Picked for you**: recommendations built from your listening history and Jellyfin playlists; full listens count more than skips, and missing tracks come first.
-- **Complete your albums**: album pages list missing tracks, and artist pages show releases not yet in your library, ready to preview and download. When several editions exist, the one matching your library sets the track numbers.
-- **Download queue** with live progress, cancel, retry, and per-user history.
-- **Save to playlist**: send a download straight to a Jellyfin playlist.
-- **In Jellyfin right away**: after a download, Jellyfin scans only that album folder, so the song appears within seconds.
-- **Playlist CSV sync**: compare a CSV with a playlist, add matches, and queue missing tracks.
+- **Catalog search with previews**: listen before downloading; tracks already in your Jellyfin library are flagged automatically.
+- **Duration-matched source selection**: matches upload duration to catalog length to avoid video intros and outros, or accepts a direct YouTube / YouTube Music link.
+- **Album and artist completion**: inspect missing tracks on library albums and missing releases on artist pages, aligning track numbers to the edition in your library.
+- **Download queue**: concurrent worker pool with live progress, cancel, retry, per-user history, and direct save-to-playlist.
+- **CSV playlist sync**: compare a CSV against a Jellyfin playlist, add existing library matches, and queue missing tracks.
+- **Recommendations**: "Picked for you" feed weighted by completion rate, listening history, and owned playlists.
 
-### Listen
+### Playback and multi-device sync
 
-- **Built-in player** for your Jellyfin library with synchronized lyrics from LRCLIB.
-- **Editable queue**: play next, add to queue, drag to reorder, remove; shuffle reorders the queue itself. The queue panel shows covers and stays open while you use the player.
-- **Repeat and crossfade**: loop the queue and fade songs into each other (1 to 12 seconds, synced per account).
-- **One player across devices**: the web app and the [iOS app](#ios-app) of the same account share the current song, queue, and progress, and control each other. Audio plays on one device; **Play on this device** moves it.
-- **Previews keep your place**: preview a song while listening, then return to the queue where you left off.
-- **Reorder playlists**: drag songs in a playlist; the new order saves to Jellyfin.
-- **Track menu** on every song: add to a playlist (or a new one), favorite, or jump to the artist or album.
-- **Listening history** that updates live, tracks how much of each song you heard, and replays previews.
-- **Jellyfin listening sync**: plays in other Jellyfin clients appear in Sonalis within seconds, and library plays here count in Jellyfin.
-- **Activity overview**: downloads and plays per day, failed downloads, top playlists, and most played artists.
+- **Built-in Jellyfin player**: direct play with fallback transcode, synced `.lrc` display, crossfade (1-12 s), repeat, and drag-to-reorder queue.
+- **Shared playback**: web and iOS clients of the same account share the active queue, track, and position over WebSocket, with one-click device handoff.
+- **Playlist management**: create playlists, add or remove tracks, drag to reorder (persisted back to Jellyfin), and detect duplicates.
+- **Two-way listening sync and stats**: plays in other Jellyfin clients sync into Sonalis, Sonalis plays scrobble back to Jellyfin, and per-user listening stats track history over time.
+- **Multi-user and guest access**: Jellyfin account authentication with role-based admin controls, plus optional guest mode for search and requests.
+- **Web UI**: responsive mobile layout, custom accent colors synced per account, Web Audio visualizer, English and Italian localization.
 
-### Fix your library (administrators)
+### Library maintenance (administrators)
 
-- **Edit file**: trim intros, outros, and silence on a waveform; the cut is lossless and synced lyrics shift with it.
-- **Edit lyrics**: search LRCLIB and pick among the results, paste or import your own `.lrc` or text, add and delete lines, shift the whole song, time lines while it plays, save with or without times, or delete wrong lyrics. An administrator can let every user edit lyrics.
-- **Constant bitrate MP3**: new downloads are 320 kbps CBR, and an optional background job converts existing variable bitrate MP3s, so streamed songs seek exactly.
-- **Change file**: when tags are right but the audio is wrong, pick the right track from catalog search with previews; only the audio is replaced (converted to MP3), keeping tags, cover, lyrics, and playlist entries.
-- **Playlist duplicates**: spot songs added more than once, choose which copy to keep, or mark title matches as different songs.
-- **Library import**: move server folders or browser uploads into the library layout, keeping the best-quality copy.
-- **Library health**: find files whose name, folder, or tags disagree, then rename, move, delete, or ignore them one by one.
-- **Artist aliases**: map a former or alternate artist name to your library name so older releases are found; aliases are also added automatically when an album turns up under another name.
-- **Admin controls**: settings, cross-user history, and playlist management for Jellyfin administrators.
+- **Lossless waveform trim**: cut intros, outros, or silence without re-encoding (`ffmpeg -c copy`); `.lrc` timestamps shift automatically.
+- **Lyrics editor**: search LRCLIB, paste or import `.lrc`/plain text, shift timings, time lines live during playback, or remove wrong sidecars. Can optionally be enabled for all Jellyfin users.
+- **Audio replacement**: swap a mismatched audio file from catalog search or an exact YouTube URL while preserving tags, cover art, lyrics, and playlist entries.
+- **Constant bitrate MP3**: downloads encode at 320 kbps CBR for accurate streaming seeks, with an optional background converter for existing VBR MP3s.
+- **Library import and health checks**: reorganize server folders or browser uploads keeping the highest-quality copy, and scan for tag/filename/folder mismatches.
+- **Artist aliases**: map former or alternate artist names to your library name for catalog matching and future downloads.
 
-### Look and feel
+## iOS companion
 
-- **Your color**: pick a preset or custom accent color; synced live across open web and iOS sessions for your account.
-- **Live visualizer**: the logo and rings around the playing cover move with the music.
-- **Guest access** for search and downloads without a Jellyfin account.
-- **Mobile web layout**, English and Italian.
+A native iPhone client is maintained in a separate repository: [giulio177/sonalis-ios](https://github.com/giulio177/sonalis-ios).
 
-| Sign in with Jellyfin | Mobile |
-| --- | --- |
-| ![Sign-in screen](docs/screenshots/login.png) | ![Search on a phone](docs/screenshots/search-mobile.png) |
-
-## iOS app
-
-A native companion client is available in a separate repository: [Sonalis for iOS](https://github.com/giulio177/sonalis-ios).
-
-- **iOS only (iPhone)**: there is no Android or iPad app.
-- **Not on the App Store**: installed by sideloading with [SideStore](https://sidestore.io) or [AltStore](https://altstore.io); a free Apple ID is enough.
-- **iOS 26 or later**: required for the full experience (native tab bar mini player, Siri and Shortcuts, Control Center buttons, Action button, and Spotlight).
-- **Online and offline**: browse your Jellyfin library, search and request songs (or request one from a YouTube link when the catalog lacks it), download tracks, albums, and playlists with synced lyrics for offline playback, and share live playback and preferences with the web app.
-
-See the [sonalis-ios repository](https://github.com/giulio177/sonalis-ios) for the SideStore/AltStore source URL, install steps, and free Apple ID limits.
+- **Scope**: iPhone only, requires iOS 26+. No Android or iPad build.
+- **Distribution**: distributed via [SideStore](https://sidestore.io) / [AltStore](https://altstore.io) (free Apple ID supported; not on the App Store).
+- **Capabilities**: browse your Jellyfin library, request tracks (including from YouTube links), cache tracks/albums/playlists with lyrics for offline playback, and share live playback with the web app.
 
 ## Install
 
-Requirements: Docker Engine with the Compose plugin and a reachable Jellyfin server.
+Requirements: Docker Engine with Compose v2 and a reachable Jellyfin instance.
 
 ```sh
 mkdir sonalis && cd sonalis
@@ -97,131 +92,89 @@ sudo chown -R 10001:10001 music backend/data
 docker compose up -d
 ```
 
-- The container runs as non-root UID/GID `10001`, so `music/` and `backend/data/` must be owned by `10001:10001`.
 - Open `http://<server-ip>:8000` and complete the setup wizard.
-- Mount the same `music/` folder into Jellyfin's music library so Jellyfin can scan downloads. To use an existing library (for example one managed by Lidarr), mount its root folder as `/music`.
-- Images are published for `linux/amd64` and `linux/arm64` (including 64-bit Raspberry Pi OS) at `ghcr.io/giulio177/sonalis`.
+- Mount the same `music/` folder into Jellyfin's music library. To share an existing library (for example with Lidarr, Jellyfin, Unraid, or TrueNAS), mount its root as `/music` and set `PUID` / `PGID` in `.env` to match the folder owner instead of running `chown`.
+- Multi-arch images (`linux/amd64`, `linux/arm64`, including 64-bit Raspberry Pi OS) are published at `ghcr.io/giulio177/sonalis`.
 
 ## Configuration
 
-Every in-app setting, with what it does and why it exists, is explained in the [settings guide](docs/SETTINGS.md).
+Every in-app setting (web and iOS) is documented in the [settings guide](docs/SETTINGS.md).
 
 ### Environment variables
 
-Set these in a `.env` file next to `docker-compose.yml`.
+Define these in a `.env` file alongside `docker-compose.yml`:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `JELLYFIN_URL` | `http://host.docker.internal:8096` | Jellyfin address as seen from the container. |
-| `SONALIS_TAG` | `latest` | Image tag to run. Pin a release such as `0.1.0` for predictable updates. |
-| `SONALIS_BIND` | `0.0.0.0` | Host address for port 8000. Use `127.0.0.1` behind a reverse proxy on the same host. |
-| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Reverse proxy address trusted for forwarded headers. |
-| `SONALIS_SECRET` | (generated) | Key that encrypts the Jellyfin tokens stored with sessions. Any long random string; if unset, a key is created in `/app/data/secret.key`. Changing it only signs users out. |
+| `JELLYFIN_URL` | `http://host.docker.internal:8096` | Jellyfin URL reachable from inside the container. |
+| `SONALIS_TAG` | `latest` | Image tag to run. Pin a release such as `0.5.4` for predictable updates. |
+| `PUID` / `PGID` | `10001` | Container user and group ID. Match your existing library owner when sharing `/music` with Lidarr or a NAS. |
+| `SONALIS_BIND` | `0.0.0.0` | Host bind address for port 8000. Set `127.0.0.1` behind a reverse proxy on the same host. |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Reverse proxy IP trusted for `X-Forwarded-*` headers. |
+| `SONALIS_SECRET` | (auto-generated) | Encryption key for stored Jellyfin session tokens. If unset, generated at `/app/data/secret.key`. Rotating it only signs users out. |
 
 ### Volumes
 
 | Mount | Required | Purpose |
 | --- | --- | --- |
-| `/music` | Yes | Music library root, writable. Share it with Jellyfin. |
-| `/app/data` | Yes | Configuration, sessions, history, backups, and paired CSV files. |
-| `/import` | No | Extra folder (for example a downloads folder) offered in **Settings > Library > Import into library**. |
-| `/jellyfin-playlists` | No | Jellyfin's `config/data/data/playlists` folder, read-only. Lets Sonalis detect playlist owners. |
+| `/music` | Yes | Writable music library root shared with Jellyfin. |
+| `/app/data` | Yes | Config, SQLite database, history, backups, and paired CSVs. |
+| `/import` | No | Extra folder exposed in **Settings > Library > Import into library**. |
+| `/jellyfin-playlists` | No | Jellyfin's `config/data/data/playlists` folder (read-only) to detect playlist owners. |
 
-Jellyfin's API does not report playlist owners to an API key. Without `/jellyfin-playlists`, an owner is inferred only when a single account can see the playlist; otherwise an administrator selects it.
+Jellyfin's API does not expose playlist owners to an API key. Without `/jellyfin-playlists`, ownership is inferred when only one account can see a playlist; otherwise an administrator assigns it.
 
-## Update
+### Updating
 
-| Tag | Meaning |
+| Tag | Tracks |
 | --- | --- |
-| `X.Y.Z` | A specific release. |
-| `X.Y` | Latest patch of that minor line. |
-| `latest` | Newest release. |
+| `X.Y.Z` | Pinned release (SemVer). |
+| `X.Y` | Latest patch in a minor series. |
+| `latest` | Latest stable release. |
 | `edge` | Current `main` branch. |
 
-Back up `backend/data` and `music`, update `SONALIS_TAG` if pinned, then run:
+Back up `backend/data`, update `SONALIS_TAG` if pinned, then run:
 
 ```sh
 docker compose pull && docker compose up -d
 ```
 
-- `GET /api/health` reports the running version. Releases follow Semantic Versioning.
-- To build the image locally: `docker build -t ghcr.io/giulio177/sonalis:dev ./backend`, then set `SONALIS_TAG=dev`.
+- `GET /api/health` returns the running version and checks `/music` writability.
+- To build from source: `docker build -t ghcr.io/giulio177/sonalis:dev ./backend`, then set `SONALIS_TAG=dev`.
 
-## Library layout
+## Library tools
 
 Tracks are saved as `Album Artist/Album (Year)/Album Artist - Album - NN - Title.mp3`.
 
-- Existing artist and album folders are reused.
-- A track already in its album folder is not downloaded again. The title tag decides: "Believer (Instrumental)" does not count as "Believer".
-- An administrator can still force a download (**Not this song**); the new file is saved as `... (2)` next to the old one.
-- Featured artists are written as separate artist tag values, so "Song (feat. Guest)" appears under both artists.
+- Existing artist and album folders are reused; duplicate checks compare title tags (version qualifiers like `Instrumental` or `Live` are treated as distinct songs).
+- Featured artists are written as separate artist tag values so Jellyfin indexes the track under every credited artist.
+- Audio trims, replacements, and lyrics edits keep the previous file in `/app/data/replaced-files/` for 30 days and write an audit log to `/app/data/replaced-files.jsonl`.
 
-### Import existing music
+### CLI maintenance utilities
 
-An administrator opens **Settings > Library > Import into library**, selects a server folder or uploads files, reviews the planned moves, and confirms.
+Both tools run inside the container as dry-run by default; pass `--apply` to commit changes:
 
-- Duplicates: keep extra copies, or delete them and keep the best quality (FLAC over MP3, then higher bitrate).
-- Matching `.lrc` files move with their tracks.
-- Every import writes a manifest to `/app/data`.
-- From a shell: `python -m app.tools.reorganize_library <folder>` (add `--apply` to move).
-
-### Check library health
-
-An administrator opens **Settings > Library > Library health** and runs a scan. It reads tags only and changes nothing on its own.
-
-| Issue | Example | Fixes |
-| --- | --- | --- |
-| Title differs | `03 - Believer.flac` tagged "Believer (Instrumentals)" | Rename to match tags, move under the track artist, delete |
-| Wrong artist folder | Album artist tag names another artist | Move to the tag's artist, delete |
-| Same track number | Two different songs both numbered `01` | Delete |
-
-- `.lrc` files follow their tracks; every fix is logged to `/app/data/library-health.jsonl`.
-- Ignored files stay hidden in later checks until ignores are cleared.
-
-### Edit audio, lyrics, or replace a file
-
-In any library track's menu, an administrator can:
-
-- **Edit file**: drag start and end points on the waveform, preview, or match the release length, then cut losslessly while shifting `.lrc` lyrics in sync.
-- **Edit lyrics**: shift timestamps for the whole track, edit single lines during playback, or time plain lyrics line by line.
-- **Change file**: search the catalog with previews and replace only the audio (saved as MP3) while keeping tags, cover, lyrics, and playlist entries.
-
-Audio and lyrics edits keep the previous file in `/app/data/replaced-files/` for 30 days and log changes to `/app/data/replaced-files.jsonl`.
-
-### Tidy an existing library
-
-`python -m app.tools.tidy_library`, run inside the container as the user owning the music files, fixes combined artist credits, album folders split by year, and artists listed under a former name.
-
-- Dry run by default; pass `--apply` to write changes.
-- `--alias "Old Name=New Name"` maps a former artist name and retags existing files. Aliases can also be managed in **Settings > Library > Artist aliases** (for lookups and future downloads).
-- `--undo <manifest>` restores the previous state.
+- `python -m app.tools.reorganize_library <folder>`: CLI front end for library import and deduplication.
+- `python -m app.tools.tidy_library`: splits combined artist credits, merges year-split album folders, and applies artist aliases (`--alias "Old Name=New Name"`, `--undo <manifest>`).
 
 ## Security
 
-- The web endpoint serves plain HTTP. Keep it on a trusted local network.
-- For remote access, use a VPN (Tailscale, WireGuard) or a TLS reverse proxy. Do not expose port 8000 directly to the internet.
-- The Jellyfin API key is stored in `backend/data`; protect that folder and its backups.
-- Each signed-in account's Jellyfin token is stored encrypted with its session, never sent to the browser, and revoked in Jellyfin on sign-out or expiry. It is used only where Jellyfin refuses the API key (reordering playlist tracks).
-- Set `SONALIS_SECRET` to keep the encryption key outside `backend/data`, so a copy of that folder alone cannot read tokens.
-- If Jellyfin becomes unreachable, the sign-in screen can reconnect to the same server without editing files.
+- **Network exposure**: the container serves plain HTTP on port 8000. Keep it on a LAN/VPN (Tailscale, WireGuard) or terminate TLS at a reverse proxy.
+- **Container hardening**: runs non-root with `read_only: true`, `no-new-privileges:true`, and `cap_drop: ALL`.
+- **Session and token handling**: browsers receive an opaque `HttpOnly`, `SameSite=Lax` cookie; native clients use bearer tokens. Per-user Jellyfin tokens are stored Fernet-encrypted in SQLite, never sent to clients, and revoked in Jellyfin on logout or expiry.
+- **Secret isolation**: set `SONALIS_SECRET` in `.env` so a backup of `backend/data` alone cannot decrypt stored tokens.
+- **Server-side authorization**: playlist mutations, library tools, and cross-user history enforce server-verified Jellyfin roles and ownership.
 
-## Beta limitations
+## Limitations
 
-- External services change; setup, Jellyfin integration, and download sources can break.
-- A restart interrupts active downloads; they reappear in the queue for manual retry.
-- Shared playback between devices is held in memory: run a single backend process, and a restart clears the last shared queue.
-- SQLite stores sessions and history for a single instance. New columns are added at startup; automatic backups are not built in yet.
-- Not validated on every Raspberry Pi model or storage setup.
-- Downloads depend on `yt-dlp` and `ffmpeg`; availability and audio quality vary by track.
+Sonalis is under active beta development:
 
-## Support
+- **Single-instance design**: sessions and history use SQLite, and shared playback state lives in memory. Run a single backend process; restarts clear the active shared queue and mark in-flight downloads for manual retry.
+- **External sources**: metadata search and downloads rely on Deezer, iTunes, LRCLIB, and `yt-dlp`; upstream changes can temporarily affect downloads until updated.
+- **Backups**: automatic database backups are not built in; include `backend/data` in your host backup routine.
 
-Sonalis is free and developed in spare time. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/giulio17). Bug reports and feedback in [Issues](https://github.com/giulio177/sonalis/issues) help just as much.
+## Support and license
 
-## Disclaimer
+Sonalis is free, open-source software under the [MIT License](LICENSE). Bug reports and feedback in [Issues](https://github.com/giulio177/sonalis/issues) are welcome. If you find it useful, you can [buy me a coffee](https://buymeacoffee.com/giulio17).
 
-Sonalis was built with AI-assisted coding and has received limited validation. Review the code and keep backups before relying on it. Only download content you have the right to access and store. Sonalis is not affiliated with Jellyfin.
-
-## License
-
-[MIT](LICENSE)
+Sonalis is an independent project and is not affiliated with Jellyfin. Only download content you have the right to access and store.

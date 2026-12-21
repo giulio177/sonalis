@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a problem with Sonalis
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please check the [settings guide](https://github.com/giulio177/sonalis/blob/main/docs/SETTINGS.md) and existing issues before opening a new one.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly and concisely.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can this be reproduced?
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Sonalis version
+      description: Output of `GET /api/health` or Docker image tag (e.g. `0.5.4`, `latest`, `edge`).
+      placeholder: "0.5.4"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Host OS / NAS, architecture (amd64 / arm64), Jellyfin version, and browser or iOS app.
+      placeholder: "Debian 12 / arm64, Jellyfin 10.10, Firefox"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste relevant output from `docker logs sonalis` (remove any API keys, tokens, or personal URLs).
+      render: shell

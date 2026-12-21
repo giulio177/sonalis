@@ -10,6 +10,7 @@ __pycache__/
 *.sqlite3
 *.db
 .pytest_cache/
+tests/
 .mypy_cache/
 .ruff_cache/
 .git/

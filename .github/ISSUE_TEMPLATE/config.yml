@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Settings guide
+    url: https://github.com/giulio177/sonalis/blob/main/docs/SETTINGS.md
+    about: Documentation for every web and iOS setting
+  - name: iOS companion app issues
+    url: https://github.com/giulio177/sonalis-ios/issues
+    about: Report issues specific to the iPhone app

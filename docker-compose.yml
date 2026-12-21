@@ -27,7 +27,8 @@ services:
       # - /path/to/jellyfin/config/data/data/playlists:/jellyfin-playlists:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    user: "10001:10001"
+    # Match your existing music library owner (e.g. Lidarr/Jellyfin) by setting PUID and PGID in .env.
+    user: "${PUID:-10001}:${PGID:-10001}"
     read_only: true
     tmpfs:
       - /tmp:size=256m,mode=1777
