@@ -10,8 +10,8 @@
 
 <p align="center">
   <a href="#install"><strong>Install</strong></a> ·
-  <a href="#ios-companion">iOS app</a> ·
   <a href="#features">Features</a> ·
+  <a href="#ios-companion">iOS app</a> ·
   <a href="docs/SETTINGS.md">Settings guide</a> ·
   <a href="#security">Security</a>
 </p>
@@ -45,32 +45,60 @@ Album-oriented managers like Lidarr work well for full discographies, but leave 
 
 ## Features
 
-### Search, request, and download
+### Search, preview, and download
 
 - **Catalog search with previews**: listen before downloading; tracks already in your Jellyfin library are flagged automatically.
-- **Duration-matched source selection**: matches upload duration to catalog length to avoid video intros and outros, or accepts a direct YouTube / YouTube Music link.
-- **Album and artist completion**: inspect missing tracks on library albums and missing releases on artist pages, aligning track numbers to the edition in your library.
-- **Download queue**: concurrent worker pool with live progress, cancel, retry, per-user history, and direct save-to-playlist.
-- **CSV playlist sync**: compare a CSV against a Jellyfin playlist, add existing library matches, and queue missing tracks.
-- **Recommendations**: "Picked for you" feed weighted by completion rate, listening history, and owned playlists.
+- **Duration-matched downloads**: matches upload length to catalog duration to skip video intros and outros, or accepts a direct YouTube / YouTube Music link.
+- **Album and artist completion**: inspect missing tracks on library albums and missing releases on artist pages, aligning track numbers to your library edition.
+- **Live queue and playlist sync**: track download progress, cancel or retry, save straight to a Jellyfin playlist, or sync a playlist from CSV.
+- **Recommendations**: "Picked for you" feed weighted by listening completion rate, history, and owned playlists.
 
-### Playback and multi-device sync
+<p align="center">
+  <img src="docs/screenshots/search-download.webp" alt="Preview a track, follow its download in Activity, then play it from the Jellyfin library with synced lyrics" width="900" />
+  <br />
+  <sub>Search and preview a track, follow the download in Activity, then play it from Jellyfin with synced lyrics.</sub>
+</p>
+
+### Playback and cross-device sync
 
 - **Built-in Jellyfin player**: direct play with fallback transcode, synced `.lrc` display, crossfade (1-12 s), repeat, and drag-to-reorder queue.
 - **Shared playback**: web and iOS clients of the same account share the active queue, track, and position over WebSocket, with one-click device handoff.
-- **Playlist management**: create playlists, add or remove tracks, drag to reorder (persisted back to Jellyfin), and detect duplicates.
-- **Two-way listening sync and stats**: plays in other Jellyfin clients sync into Sonalis, Sonalis plays scrobble back to Jellyfin, and per-user listening stats track history over time.
-- **Multi-user and guest access**: Jellyfin account authentication with role-based admin controls, plus optional guest mode for search and requests.
-- **Web UI**: responsive mobile layout, custom accent colors synced per account, Web Audio visualizer, English and Italian localization.
+- **Playlists and listening stats**: create, reorder, and deduplicate Jellyfin playlists; two-way listening history sync and per-user stats across Jellyfin clients.
+- **Multi-user and guest access**: Jellyfin account authentication with role-based admin controls, optional guest mode, responsive mobile layout, synced accent colors, and English/Italian localization.
+
+<p align="center">
+  <img src="docs/screenshots/shared-playback.webp" alt="Transfer playback between the web player and iPhone while both clients follow the same track" width="900" />
+  <br />
+  <sub>Hand off playback between the web player and the iOS app while both clients stay in sync.</sub>
+</p>
 
 ### Library maintenance (administrators)
 
-- **Lossless waveform trim**: cut intros, outros, or silence without re-encoding (`ffmpeg -c copy`); `.lrc` timestamps shift automatically.
-- **Lyrics editor**: search LRCLIB, paste or import `.lrc`/plain text, shift timings, time lines live during playback, or remove wrong sidecars. Can optionally be enabled for all Jellyfin users.
-- **Audio replacement**: swap a mismatched audio file from catalog search or an exact YouTube URL while preserving tags, cover art, lyrics, and playlist entries.
-- **Constant bitrate MP3**: downloads encode at 320 kbps CBR for accurate streaming seeks, with an optional background converter for existing VBR MP3s.
-- **Library import and health checks**: reorganize server folders or browser uploads keeping the highest-quality copy, and scan for tag/filename/folder mismatches.
-- **Artist aliases**: map former or alternate artist names to your library name for catalog matching and future downloads.
+#### Lossless waveform trim
+
+Cut intros, outros, or silence directly on the waveform without re-encoding (`ffmpeg -c copy`). Synced `.lrc` timestamps shift automatically to match the cut, and the original file is backed up for 30 days.
+
+<p align="center">
+  <img src="docs/screenshots/trim-audio.webp" alt="Move the start marker and preview the cut before trimming the audio file" width="900" />
+  <br />
+  <sub>Set trim markers on the waveform, preview the cut, and save losslessly.</sub>
+</p>
+
+#### Synced lyrics editor
+
+Search LRCLIB and pick a match, paste or import `.lrc`/plain text, shift timings for the whole track, or tap-time lines live while the song plays. Administrators can optionally enable lyrics editing for all Jellyfin accounts.
+
+<p align="center">
+  <img src="docs/screenshots/lyrics-editor.webp" alt="Shift synced lyrics while the track plays in the web player" width="900" />
+  <br />
+  <sub>Adjust lyric timing live during playback and save directly to the library sidecar.</sub>
+</p>
+
+#### More library tools
+
+- **Audio replacement**: swap a mismatched audio file from catalog search or an exact YouTube URL while keeping tags, cover art, lyrics, and playlist entries.
+- **Constant bitrate MP3**: new downloads encode at 320 kbps CBR for accurate streaming seeks, with an optional background converter for existing VBR MP3s.
+- **Library import, health checks, and aliases**: reorganize folders or browser uploads keeping the highest-quality copy, scan for tag/folder mismatches, and map former artist names.
 
 ## iOS companion
 

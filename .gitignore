@@ -10,6 +10,10 @@
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/*.png
+!/docs/screenshots/search-download.webp
+!/docs/screenshots/trim-audio.webp
+!/docs/screenshots/lyrics-editor.webp
+!/docs/screenshots/shared-playback.webp
 !/.github/
 /.github/*
 !/.github/workflows/
