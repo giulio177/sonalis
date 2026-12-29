@@ -81,8 +81,8 @@ Settings that belong to one iPhone: Settings > This iPhone.
 | Scope | Device |
 
 - **Why**: the same server is reached at a home address, over a VPN such as Tailscale, or through a domain, depending on where you are. A VPN can also get stuck while you are at home.
-- **What it does**: keeps a list of addresses of the same server, each marked Home network or Outside. The app uses the first home network address that answers, else the first other one that answers. The checkmark shows the address in use.
-- **When it checks**: at launch, back in the foreground, when the network changes (Wi-Fi, cellular, VPN), when the address in use stops answering, and when a song fails to stream (playback then continues on the new address).
+- **What it does**: keeps a list of addresses of the same server, each marked Home network or Outside. With **Automatic selection** on (default), the app uses the first home network address that answers, else the first other one that answers. Turn it off (or choose **Use this address** in an address menu) to stay fixed on one address. The checkmark shows the address in use.
+- **When it checks**: while Automatic selection is on, at launch, back in the foreground, when the network changes (Wi-Fi, cellular, VPN), when the address in use stops answering, and when a song fails to stream (playback then continues on the new address).
 - **Notes**:
   - Add address: you stay signed in when the address leads to the same Sonalis server; another server asks you to sign in there.
   - New private IPs (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) and `.local` names start as Home network; others as Outside. Tap an address to change it or remove it.
@@ -122,11 +122,11 @@ Settings that belong to one iPhone: Settings > This iPhone.
 | Where | iOS: This iPhone > Updates |
 | Scope | Device |
 
-- **Why**: updating through SideStore by hand was too fiddly for family members.
-- **What it does**: shows the installed version and checks for a newer one. Sonalis also checks by itself and offers an update at most once a day. Update opens SideStore, which installs over the app and keeps your sign-in and downloads.
+- **Why**: updating sideloaded apps by hand was too fiddly for family members.
+- **What it does**: shows the installed version and checks for a newer one. Sonalis also checks by itself and offers an update at most once a day. Choose **Store** (`BariStore (a-Shell mini)`, `BariStore (a-Shell)`, `SideStore`, or `AltStore`) or tap **Detect automatically** to pick the store installed on this iPhone. Update opens the selected store, which installs over the app and keeps your sign-in and downloads.
 - **Switch VPN with shortcuts**:
-  - **Why**: SideStore needs LocalDevVPN, but iOS runs one VPN at a time, so updating disconnects your usual VPN (such as Tailscale) and it had to be switched back by hand.
-  - **What it does**: with it on, Update runs your shortcut `Sonalis Update` (connect LocalDevVPN, then open the Shortcut Input as a URL). The next time you open Sonalis it runs `Sonalis VPN` (connect your usual VPN) and comes back.
+  - **Why**: BariStore and SideStore need a loopback VPN (such as Clash Mi or LocalDevVPN), and iOS runs one VPN at a time, so updating disconnects your usual VPN (such as Tailscale) and it had to be switched back by hand.
+  - **What it does**: with it on, Update runs your shortcut `Sonalis Update` (switch to the loopback VPN, then open the Shortcut Input as a URL). The next time you open Sonalis it runs `Sonalis VPN` (connect your usual VPN) and comes back.
   - **Notes**: create both shortcuts once on each iPhone, with exactly these names.
 
 ### Signature
@@ -137,8 +137,10 @@ Settings that belong to one iPhone: Settings > This iPhone.
 | Scope | Device |
 
 - **Why**: apps installed with a free Apple ID stop opening after 7 days, often without warning.
-- **What it does**: shows how many days are left before the signature expires.
-- **Notes**: refresh the app in SideStore, or install it again, before then. Your sign-in and downloads are kept. Hidden in builds without a signature.
+- **What it does**: shows how many days are left before the signature expires, offers **Remind before expiry** (in-app alert once a day when fewer than 3 days remain), and provides **I refreshed the app** to reset the timer to 7 days.
+- **Notes**:
+  - Profile-only refreshes in BariStore or SideStore update iOS's system profile store without changing the app bundle's `embedded.mobileprovision`. Tap **I refreshed the app**, use the background Shortcuts action **Mark Signature Refreshed** (works even when the iPhone is locked), or open `sonalis://refreshed` to keep the timer accurate.
+  - Installing or updating an IPA updates the bundle file automatically. Hidden in builds without a signature.
 
 ## Server (administrators)
 
