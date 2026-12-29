@@ -123,11 +123,11 @@ Settings that belong to one iPhone: Settings > This iPhone.
 | Scope | Device |
 
 - **Why**: updating sideloaded apps by hand was too fiddly for family members.
-- **What it does**: shows the installed version and checks for a newer one. Sonalis also checks by itself and offers an update at most once a day. Choose **Store** (`BariStore (a-Shell mini)`, `BariStore (a-Shell)`, `SideStore`, or `AltStore`) or tap **Detect automatically** to pick the store installed on this iPhone. Update opens the selected store, which installs over the app and keeps your sign-in and downloads.
+- **What it does**: shows the installed version and checks for a newer one. Sonalis also checks by itself and offers an update at most once a day. Turn on **Nightly updates** (off by default) to receive `main` pre-release builds instead of stable releases only. Choose **Store** (`BariStore (a-Shell mini)`, `BariStore (a-Shell)`, `SideStore`, or `AltStore`) or tap **Detect automatically** to pick the store installed on this iPhone. Update opens the selected store, which installs over the app and keeps your sign-in and downloads.
 - **Switch VPN with shortcuts**:
   - **Why**: BariStore and SideStore need a loopback VPN (such as Clash Mi or LocalDevVPN), and iOS runs one VPN at a time, so updating disconnects your usual VPN (such as Tailscale) and it had to be switched back by hand.
   - **What it does**: with it on, Update runs your shortcut `Sonalis Update` (switch to the loopback VPN, then open the Shortcut Input as a URL). The next time you open Sonalis it runs `Sonalis VPN` (connect your usual VPN) and comes back.
-  - **Notes**: create both shortcuts once on each iPhone, with exactly these names.
+  - **Notes**: create both shortcuts once on each iPhone, with exactly these names, or import the ready-made shortcuts in one tap from **Setup & Shortcuts** (also shown automatically on first sign-in).
 
 ### Signature
 
